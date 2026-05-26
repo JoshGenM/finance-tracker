@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Finance Tracker — Portfolio XML Template
+  ========================================
+  Edit this file in any text editor, then load it via the Finance Tracker
+  using "Choose File" (select "Portfolio XML" format) or drag-and-drop.
+
+  HOLDINGS fields:
+    id           — leave blank; the tracker assigns one on import
+    name         — full investment name (required)
+    ticker       — Yahoo Finance symbol for price auto-fetch
+                   UK stocks: VWRL.L   US stocks: AAPL   Crypto: BTC-GBP
+    type         — Stock | ETF | Fund | Bond | Crypto | Other
+    currency     — GBP | USD | EUR | GBp
+    shares       — number of units held (decimals OK)
+    avgCost      — average purchase price per share (required)
+    currentPrice — today's price; leave blank to use avgCost
+    yearStart    — price on 1 Jan of current year (for YTD %)
+    monthStart   — price on 1st of current month (for Monthly %)
+    addedDate    — YYYY-MM-DD
+    notes        — free text
+
+  BENCHMARKS:
+    yearStart    — index closing value on 1 Jan of current year
+    monthStart   — index closing value on 1st of current month
+    current      — today's index value
+
+  FX rates are expressed as 1 foreign unit → GBP.
+  e.g. if £1 = $1.27 then USD = 0.79
+-->
+
+<portfolio>
+
+  <settings>
+    <apiKey></apiKey>
+    <fx>
+      <USD>0.79</USD>
+      <EUR>0.85</EUR>
+    </fx>
+  </settings>
+
+  <benchmarks>
+    <index id="sp500" name="S&amp;P 500">
+      <yearStart>0</yearStart>
+      <monthStart>0</monthStart>
+      <current>0</current>
+    </index>
+    <index id="ftse100" name="FTSE 100">
+      <yearStart>0</yearStart>
+      <monthStart>0</monthStart>
+      <current>0</current>
+    </index>
+    <index id="world" name="MSCI World">
+      <yearStart>0</yearStart>
+      <monthStart>0</monthStart>
+      <current>0</current>
+    </index>
+  </benchmarks>
+
+  <holdings>
+
+    <!-- Example holding — duplicate this block for each investment -->
+    <holding>
+      <id></id>
+      <name>Vanguard FTSE All-World UCITS ETF</name>
+      <ticker>VWRL.L</ticker>
+      <type>ETF</type>
+      <currency>GBP</currency>
+      <shares>0</shares>
+      <avgCost>0.00</avgCost>
+      <currentPrice></currentPrice>
+      <yearStart></yearStart>
+      <monthStart></monthStart>
+      <addedDate></addedDate>
+      <notes></notes>
+    </holding>
+
+  </holdings>
+
+  <snapshots>
+    <!-- Snapshots are recorded automatically by the tracker.
+         You may add historical entries manually in YYYY-MM-DD order. -->
+    <!--
+    <snapshot>
+      <date>2025-01-01</date>
+      <value>10000.00</value>
+      <sp500>4700</sp500>
+      <ftse100>7600</ftse100>
+      <world>80</world>
+    </snapshot>
+    -->
+  </snapshots>
+
+</portfolio>

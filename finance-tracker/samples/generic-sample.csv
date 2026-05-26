@@ -1,0 +1,7 @@
+Name,Ticker,Shares,Avg Cost,Current Price,Currency,Type
+Apple Inc,AAPL,10,145.23,175.50,USD,Stock
+Vanguard FTSE All-World ETF,VWRL,50,98.45,105.30,GBP,ETF
+Tesla Inc,TSLA,5,185.60,172.40,USD,Stock
+iShares Core MSCI World ETF,IWDA,30,75.20,82.45,GBP,ETF
+Bitcoin,BTC-GBP,0.25,28450.00,52300.00,GBP,Crypto
+UK Gilts 2028,,1000,95.50,93.20,GBP,Bond

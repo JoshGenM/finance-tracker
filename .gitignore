@@ -1,0 +1,45 @@
+# Separate repo — tracked independently
+trading-bot/
+
+# Personal financial data — stay local only
+Income Tracker/Amex/
+Income Tracker/Starling/StarlingStatement_*.csv
+Income Tracker/finance_master.csv
+Income Tracker/finance_master.xlsx
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Secrets / env
+.env
+.env.*
+Alpaca
+*.pem
+*.key
+secrets.json
+
+# Node (if any tooling is ever added)
+node_modules/
+npm-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f9fb;
+      --surface: #ffffff;
+      --surface2: #e2f2f5;
+      --border: #c8e8ed;
+      --accent: #0FA4AF;
+      --accent2: #0FA4AF;
+      --danger: #b03020;
+      --text: #003135;
+      --muted: #5b8e95;
+      --income-color: #1a9e48;
+      --expense-color: #b03020;
+      --net-color: #964734;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus { border-color: var(--accent); }
+
+    .badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .kpi-card:hover { border-color: var(--accent); }
+    .kpi-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px; }
+    .kpi-card .value { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+    .kpi-card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .kpi-card.income .value { color: var(--income-color); }
+    .kpi-card.expense .value { color: var(--expense-color); }
+    .kpi-card.net .value { color: var(--net-color); }
+    .kpi-card.savings .value { color: var(--accent2); }
+
+    /* Chart grid */
+    .chart-row {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chart-row.cols-1 { grid-template-columns: 1fr; }
+    .chart-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .chart-row.cols-3 { grid-template-columns: 2fr 1fr 1fr; }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .chart-card h2 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 16px;
+    }
+
+    .chart-container { width: 100%; }
+
+    /* Transactions table */
+    .table-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .table-controls select { flex-shrink: 0; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+
+    tbody td {
+      padding: 9px 12px;
+      color: var(--text);
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .amount-pos { color: var(--income-color); font-weight: 600; }
+    .amount-neg { color: var(--expense-color); font-weight: 600; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill.review { background: rgba(176, 48, 32, 0.08); color: var(--danger); border-color: var(--danger); }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.15s;
+    }
+
+    .btn:hover { background: var(--border); }
+    .btn:disabled { opacity: 0.35; cursor: default; }
+
+    .page-info { font-size: 12px; color: var(--muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .chart-row.cols-3, .chart-row.cols-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Finance <span>Dashboard</span></h1>
+  <div class="controls">
+    <select id="periodSelect" onchange="setPeriod(this.value)">
+      <option value="">Loading...</option>
+    </select>
+    <div class="badge" id="txCount">— transactions</div>
+  </div>
+</header>
+
+<main>
+  <!-- KPI row -->
+  <div class="kpi-grid">
+    <div class="kpi-card income">
+      <div class="label">Income</div>
+      <div class="value" id="kpiIncome">—</div>
+      <div class="sub">Total credits</div>
+    </div>
+    <div class="kpi-card expense">
+      <div class="label">Expenses</div>
+      <div class="value" id="kpiExpenses">—</div>
+      <div class="sub">Total debits</div>
+    </div>
+    <div class="kpi-card net">
+      <div class="label">Net</div>
+      <div class="value" id="kpiNet">—</div>
+      <div class="sub">Income minus expenses</div>
+    </div>
+    <div class="kpi-card savings">
+      <div class="label">Savings Rate</div>
+      <div class="value" id="kpiSavings">—</div>
+      <div class="sub">Of income saved</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Transactions</div>
+      <div class="value" id="kpiTx">—</div>
+      <div class="sub">This period</div>
+    </div>
+  </div>
+
+  <!-- Trend bar chart -->
+  <div class="chart-row cols-1">
+    <div class="chart-card">
+      <h2>Monthly Income vs Expenses</h2>
+      <div class="chart-container" id="trendChart" style="height:300px;"></div>
+    </div>
+  </div>
+
+  <!-- Pie charts -->
+  <div class="chart-row cols-2">
+    <div class="chart-card">
+      <h2>Spending by Category</h2>
+      <div class="chart-container" id="spendPie" style="height:360px;"></div>
+    </div>
+    <div class="chart-card">
+      <h2>Income Sources</h2>
+      <div class="chart-container" id="incomePie" style="height:360px;"></div>
+    </div>
+  </div>
+
+  <!-- Subcategory drilldown -->
+  <div class="chart-row cols-2">
+    <div class="chart-card">
+      <h2>Spending by Subcategory</h2>
+      <div class="chart-container" id="subcatBar" style="height:320px;"></div>
+    </div>
+    <div class="chart-card">
+      <h2>Top Income Merchants</h2>
+      <div class="chart-container" id="incomeMerchantBar" style="height:320px;"></div>
+    </div>
+  </div>
+
+  <!-- Transactions table -->
+  <div class="chart-card">
+    <h2>Transactions</h2>
+    <div class="table-controls">
+      <select id="txTypeFilter" onchange="loadTransactions(1)">
+        <option value="">All</option>
+        <option value="income">Income only</option>
+        <option value="expense">Expenses only</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Merchant</th>
+            <th>Category</th>
+            <th>Subcategory</th>
+            <th style="text-align:right">Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span class="page-info" id="pageInfo"></span>
+      <button class="btn" id="prevBtn" onclick="loadTransactions(currentPage - 1)" disabled>← Prev</button>
+      <button class="btn" id="nextBtn" onclick="loadTransactions(currentPage + 1)" disabled>Next →</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  const fmt = (n) => `£${Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmtSigned = (n) => (n >= 0 ? '+' : '−') + fmt(n);
+
+  let currentPeriod = '';
+  let currentPage = 1;
+
+  const PLOTLY_LAYOUT_BASE = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: { color: '#5b8e95', size: 12, family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
+    margin: { t: 10, b: 40, l: 50, r: 20 },
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { color: '#003135' } },
+    hoverlabel: { bgcolor: '#ffffff', bordercolor: '#c8e8ed', font: { color: '#003135' } },
+  };
+
+  const PIE_COLORS = [
+    '#0FA4AF','#1a9e48','#964734','#f59e0b','#024950','#7c3aed',
+    '#f472b6','#34d399','#fb923c','#60a5fa','#e879f9','#4ade80',
+  ];
+
+  async function fetchJSON(url) {
+    const res = await fetch(url);
+    return res.json();
+  }
+
+  async function loadMonths() {
+    const months = await fetchJSON('/api/months');
+    const sel = document.getElementById('periodSelect');
+    sel.innerHTML = months.map(m =>
+      `<option value="${m.value}">${m.label}</option>`
+    ).join('');
+    if (months.length) {
+      currentPeriod = months[0].value;
+      sel.value = currentPeriod;
+    }
+    await refreshAll();
+  }
+
+  function setPeriod(val) {
+    currentPeriod = val;
+    currentPage = 1;
+    refreshAll();
+  }
+
+  async function refreshAll() {
+    await Promise.all([loadSummary(), loadCategories(), loadIncome(), loadTransactions(1)]);
+  }
+
+  async function loadSummary() {
+    const data = await fetchJSON(`/api/summary?period=${currentPeriod}`);
+    if (!data.kpi) return;
+
+    const { income, expenses, net, savings_rate, transactions } = data.kpi;
+    document.getElementById('kpiIncome').textContent = fmt(income);
+    document.getElementById('kpiExpenses').textContent = fmt(expenses);
+    document.getElementById('kpiNet').textContent = fmtSigned(net);
+    document.getElementById('kpiSavings').textContent = `${savings_rate}%`;
+    document.getElementById('kpiTx').textContent = transactions;
+    document.getElementById('txCount').textContent = `${transactions} transactions`;
+
+    // Trend bar chart
+    const trend = data.trend || [];
+    const labels = trend.map(r => r.month);
+
+    const incomeTrace = {
+      x: labels, y: trend.map(r => r.income),
+      name: 'Income', type: 'bar',
+      marker: { color: '#1a9e48', opacity: 0.85 },
+      hovertemplate: '%{x}<br>Income: £%{y:,.2f}<extra></extra>',
+    };
+    const expenseTrace = {
+      x: labels, y: trend.map(r => r.expenses),
+      name: 'Expenses', type: 'bar',
+      marker: { color: '#b03020', opacity: 0.85 },
+      hovertemplate: '%{x}<br>Expenses: £%{y:,.2f}<extra></extra>',
+    };
+    const netTrace = {
+      x: labels, y: trend.map(r => r.net),
+      name: 'Net', type: 'scatter', mode: 'lines+markers',
+      yaxis: 'y2',
+      line: { color: '#964734', width: 2 },
+      marker: { color: '#964734', size: 6 },
+      hovertemplate: '%{x}<br>Net: £%{y:,.2f}<extra></extra>',
+    };
+
+    const trendLayout = {
+      ...PLOTLY_LAYOUT_BASE,
+      barmode: 'group',
+      margin: { t: 10, b: 50, l: 60, r: 60 },
+      xaxis: { gridcolor: '#c8e8ed', tickfont: { color: '#5b8e95' }, linecolor: '#c8e8ed' },
+      yaxis: { gridcolor: '#c8e8ed', tickfont: { color: '#5b8e95' }, tickprefix: '£', zeroline: false },
+      yaxis2: { overlaying: 'y', side: 'right', gridcolor: 'transparent', tickfont: { color: '#964734' }, tickprefix: '£', zeroline: true, zerolinecolor: '#c8e8ed' },
+    };
+
+    Plotly.react('trendChart', [incomeTrace, expenseTrace, netTrace], trendLayout, { responsive: true, displayModeBar: false });
+  }
+
+  async function loadCategories() {
+    const data = await fetchJSON(`/api/categories?period=${currentPeriod}`);
+    if (!data.by_category) return;
+
+    // Spending pie
+    const cats = data.by_category.filter(r => r.total > 0);
+    Plotly.react('spendPie', [{
+      type: 'pie',
+      labels: cats.map(r => r.category),
+      values: cats.map(r => r.total),
+      textinfo: 'label+percent',
+      textposition: 'outside',
+      marker: { colors: PIE_COLORS },
+      hovertemplate: '<b>%{label}</b><br>£%{value:,.2f}<br>%{percent}<extra></extra>',
+      hole: 0.35,
+    }], {
+      ...PLOTLY_LAYOUT_BASE,
+      margin: { t: 20, b: 20, l: 20, r: 20 },
+      showlegend: true,
+      legend: { orientation: 'v', x: 1.05, bgcolor: 'rgba(0,0,0,0)', font: { color: '#003135', size: 11 } },
+    }, { responsive: true, displayModeBar: false });
+
+    // Subcategory bar (horizontal)
+    const subs = data.by_subcategory
+      .filter(r => r.total > 0 && r.subcategory)
+      .slice(0, 15);
+
+    Plotly.react('subcatBar', [{
+      type: 'bar',
+      orientation: 'h',
+      x: subs.map(r => r.total).reverse(),
+      y: subs.map(r => r.subcategory ? `${r.category} › ${r.subcategory}` : r.category).reverse(),
+      marker: { color: '#0FA4AF', opacity: 0.8 },
+      hovertemplate: '<b>%{y}</b><br>£%{x:,.2f}<extra></extra>',
+    }], {
+      ...PLOTLY_LAYOUT_BASE,
+      margin: { t: 10, b: 40, l: 160, r: 30 },
+      xaxis: { gridcolor: '#c8e8ed', tickprefix: '£', tickfont: { color: '#5b8e95' } },
+      yaxis: { tickfont: { color: '#003135', size: 11 }, automargin: true },
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  async function loadIncome() {
+    const data = await fetchJSON(`/api/income?period=${currentPeriod}`);
+    if (!data.by_category) return;
+
+    // Income pie
+    const cats = data.by_category.filter(r => r.total > 0);
+    Plotly.react('incomePie', [{
+      type: 'pie',
+      labels: cats.map(r => r.category),
+      values: cats.map(r => r.total),
+      textinfo: 'label+percent',
+      textposition: 'outside',
+      marker: { colors: PIE_COLORS.slice().reverse() },
+      hovertemplate: '<b>%{label}</b><br>£%{value:,.2f}<br>%{percent}<extra></extra>',
+      hole: 0.35,
+    }], {
+      ...PLOTLY_LAYOUT_BASE,
+      margin: { t: 20, b: 20, l: 20, r: 20 },
+      showlegend: true,
+      legend: { orientation: 'v', x: 1.05, bgcolor: 'rgba(0,0,0,0)', font: { color: '#003135', size: 11 } },
+    }, { responsive: true, displayModeBar: false });
+
+    // Top income merchants bar
+    const merchants = data.by_merchant || [];
+    Plotly.react('incomeMerchantBar', [{
+      type: 'bar',
+      orientation: 'h',
+      x: merchants.map(r => r.total).reverse(),
+      y: merchants.map(r => r.merchant).reverse(),
+      marker: { color: '#1a9e48', opacity: 0.8 },
+      hovertemplate: '<b>%{y}</b><br>£%{x:,.2f}<extra></extra>',
+    }], {
+      ...PLOTLY_LAYOUT_BASE,
+      margin: { t: 10, b: 40, l: 140, r: 30 },
+      xaxis: { gridcolor: '#c8e8ed', tickprefix: '£', tickfont: { color: '#5b8e95' } },
+      yaxis: { tickfont: { color: '#003135', size: 11 }, automargin: true },
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  async function loadTransactions(page) {
+    currentPage = page;
+    const type = document.getElementById('txTypeFilter').value;
+    const url = `/api/transactions?period=${currentPeriod}&page=${page}&per_page=20&type=${type}`;
+    const data = await fetchJSON(url);
+
+    const tbody = document.getElementById('txBody');
+    if (!data.data || data.data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No transactions found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.data.map(r => {
+      const amt = parseFloat(r.amount) || 0;
+      const amtClass = amt >= 0 ? 'amount-pos' : 'amount-neg';
+      const amtText = amt >= 0 ? `+${fmt(amt)}` : `−${fmt(amt)}`;
+      const review = String(r.needs_review).toLowerCase() === 'true';
+      return `<tr>
+        <td>${r.date || ''}</td>
+        <td title="${r.merchant || ''}">${r.merchant || ''}</td>
+        <td>${r.category || ''}</td>
+        <td>${r.subcategory || ''}</td>
+        <td style="text-align:right" class="${amtClass}">${amtText}</td>
+        <td>${review ? '<span class="pill review">Review</span>' : '<span class="pill">OK</span>'}</td>
+      </tr>`;
+    }).join('');
+
+    const totalPages = Math.ceil(data.total / data.per_page);
+    document.getElementById('pageInfo').textContent = `Page ${page} of ${totalPages} (${data.total} rows)`;
+    document.getElementById('prevBtn').disabled = page <= 1;
+    document.getElementById('nextBtn').disabled = page >= totalPages;
+  }
+
+  loadMonths();
+</script>
+</body>
+</html>

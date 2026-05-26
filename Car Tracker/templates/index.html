@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skoda Octavia — Cost Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-title">
+        <span class="car-badge">&#9660;</span>
+        <h1>Skoda Octavia 2021</h1>
+        <span class="tag">Running Cost Tracker</span>
+      </div>
+      <p class="header-sub">Based on <span id="h-mileage">{{ data.params.mileage | int | format_number }}</span> miles/yr &nbsp;·&nbsp; Fuel at £<span id="h-fuel">{{ data.params.fuel_price }}</span>/litre</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Metric cards -->
+    <section class="metrics-grid" aria-label="Key cost metrics">
+      <div class="metric-card accent">
+        <p class="metric-label">Fuel only</p>
+        <p class="metric-value" id="m-fuel-cpm">{{ metrics.fuel_cpm }}p</p>
+        <p class="metric-sub">per mile</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Running costs</p>
+        <p class="metric-value" id="m-running-cpm">{{ metrics.running_cpm }}p</p>
+        <p class="metric-sub">exc. depreciation</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">All-in</p>
+        <p class="metric-value" id="m-allin-cpm">{{ metrics.all_in_cpm }}p</p>
+        <p class="metric-sub">inc. depreciation</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Annual total</p>
+        <p class="metric-value" id="m-annual">£{{ metrics.total_annual | format_number }}</p>
+        <p class="metric-sub" id="m-monthly">£{{ metrics.total_monthly | format_number }}/mo</p>
+      </div>
+    </section>
+
+    <div class="two-col">
+
+      <!-- Parameters panel -->
+      <section class="card" aria-labelledby="params-heading">
+        <h2 id="params-heading" class="card-title">Parameters</h2>
+
+        <div class="param-grid">
+          <div class="param-item">
+            <label for="p-mileage">Annual mileage</label>
+            <div class="input-wrap">
+              <input type="number" id="p-mileage" value="{{ data.params.mileage | int }}" step="500" min="1000" />
+              <span class="input-unit">mi</span>
+            </div>
+          </div>
+          <div class="param-item">
+            <label for="p-mpg">MPG (official)</label>
+            <div class="input-wrap">
+              <input type="number" id="p-mpg" value="{{ data.params.mpg | int }}" step="1" min="10" />
+              <span class="input-unit">mpg</span>
+            </div>
+          </div>
+          <div class="param-item">
+            <label for="p-fuel">Fuel price</label>
+            <div class="input-wrap">
+              <span class="input-prefix">£</span>
+              <input type="number" id="p-fuel" value="{{ data.params.fuel_price }}" step="0.01" min="0.5" />
+              <span class="input-unit">/litre</span>
+            </div>
+          </div>
+          <div class="param-item">
+            <label for="p-years">Amortise car over</label>
+            <div class="input-wrap">
+              <input type="number" id="p-years" value="{{ data.params.amortise_years | int }}" step="1" min="1" max="20" />
+              <span class="input-unit">yrs</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bar chart -->
+        <div class="chart-section">
+          <p class="chart-title">Cost breakdown</p>
+          <div id="bar-chart" class="bar-chart" aria-label="Cost breakdown chart"></div>
+        </div>
+      </section>
+
+      <!-- Costs panel -->
+      <section class="card" aria-labelledby="costs-heading">
+        <div class="card-header-row">
+          <h2 id="costs-heading" class="card-title">Costs</h2>
+          <span class="total-badge" id="c-total">£{{ metrics.total_annual | format_number }}/yr</span>
+        </div>
+
+        <ul class="cost-list" id="cost-list" aria-label="Cost items">
+          {% for cost in data.costs %}
+          <li class="cost-row" data-id="{{ cost.id }}">
+            <span class="cost-icon icon-{{ cost.icon }}">
+              {% if cost.icon == 'car' %}&#9654;
+              {% elif cost.icon == 'shield' %}&#9632;
+              {% elif cost.icon == 'road' %}&#9646;
+              {% elif cost.icon == 'fuel' %}&#9651;
+              {% elif cost.icon == 'box' %}&#9633;
+              {% else %}&#9670;{% endif %}
+            </span>
+            <span class="cost-name">{{ cost.name }}
+              {% if cost.is_capital %}<em class="cost-note">÷{{ data.params.amortise_years | int }}yrs</em>{% endif %}
+            </span>
+            <span class="cost-amount">£{{ cost.amount | format_number }}</span>
+            <button class="cost-delete btn-icon" onclick="deleteCost({{ cost.id }})" aria-label="Remove {{ cost.name }}">&#215;</button>
+          </li>
+          {% endfor %}
+          <!-- Fuel row (always computed) -->
+          <li class="cost-row cost-row--fuel" id="fuel-row">
+            <span class="cost-icon">&#9651;</span>
+            <span class="cost-name">Fuel <em class="cost-note">auto-calculated</em></span>
+            <span class="cost-amount" id="c-fuel-annual">£{{ metrics.fuel_annual | format_number }}/yr</span>
+          </li>
+        </ul>
+
+        <!-- Add cost form -->
+        <div class="add-form" aria-label="Add a new cost">
+          <input type="text" id="new-name" placeholder="Cost name (e.g. Tyres, MOT…)" />
+          <div class="add-row-bottom">
+            <div class="input-wrap" style="flex:1;">
+              <span class="input-prefix">£</span>
+              <input type="number" id="new-amount" placeholder="Annual amount" step="1" min="0" />
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="new-capital" />
+              Capital cost
+            </label>
+            <button class="btn-add" onclick="addCost()">+ Add</button>
+          </div>
+          <p class="hint">Capital costs (e.g. big repairs) are spread over your amortise years.</p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/calculator.js') }}"></script>
+</body>
+</html>

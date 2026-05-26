@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pension Planner</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f0f9fb;
+  --surface: #ffffff;
+  --surface2: #e2f2f5;
+  --surface3: #d6edf1;
+  --border: #c8e8ed;
+  --border2: #ddf0f3;
+  --text: #003135;
+  --muted: #5b8e95;
+  --green: #1a9e48;
+  --red: #b03020;
+  --blue: #0FA4AF;
+  --purple: #7c3aed;
+  --gold: #f59e0b;
+  --teal: #0FA4AF;
+  --radius: 12px;
+  --shadow: 0 2px 16px rgba(0,49,53,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.5}
+
+.header{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:60px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+.logo span{font-size:11px;color:var(--muted);font-weight:400;padding:2px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;margin-left:4px}
+.header-actions{display:flex;gap:8px;align-items:center}
+
+.btn{padding:7px 14px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;line-height:1.3;white-space:nowrap;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.25)}
+.btn-sm{padding:4px 10px;font-size:12px;border-radius:6px}
+
+.main{padding:20px 28px;max-width:1480px;margin:0 auto}
+
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.blue::before{background:var(--blue)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.purple::before{background:var(--purple)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.teal::before{background:var(--teal)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;font-weight:500}
+.stat-value{font-size:13px;font-weight:700;line-height:1.3;margin-bottom:4px;word-break:break-word;min-width:0}
+.stat-sub{font-size:11px;color:var(--muted)}
+.stat-name{font-size:13px;font-weight:600;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:22px}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.chart-title{font-size:15px;font-weight:600}
+.chart-wrap{height:320px;position:relative}
+.chart-note{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
+
+.scenarios-grid{display:grid;gap:14px;margin-bottom:22px}
+.scenario-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;position:relative}
+.scenario-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--radius) var(--radius) 0 0}
+.scenario-card.c0::before{background:var(--blue)}
+.scenario-card.c1::before{background:var(--green)}
+.scenario-card.c2::before{background:var(--purple)}
+.scenario-card.c3::before{background:var(--gold)}
+.scenario-card.c4::before{background:var(--teal)}
+
+.scenario-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.scenario-name-input{background:transparent;color:var(--text);border:none;font-size:14px;font-weight:600;outline:none;width:100%;padding:0;cursor:text}
+.scenario-name-input:focus{border-bottom:1px solid var(--blue)}
+
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.fg input{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:13px;outline:none;transition:border-color 0.15s;width:100%}
+.fg input:focus{border-color:var(--blue)}
+
+.scenario-results{margin-top:14px;padding-top:12px;border-top:1px solid var(--border2);display:grid;gap:8px}
+.res-item{text-align:center}
+.res-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px}
+.res-value{font-size:13px;font-weight:700;word-break:break-word;min-width:0}
+.res-sub{font-size:10px;color:var(--muted);margin-top:1px}
+
+.summary-grid{display:grid;gap:14px;margin-bottom:22px}
+
+.page-intro{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-intro-text{font-size:13px;color:var(--muted);line-height:1.6}
+.page-intro-text strong{color:var(--text)}
+
+.global-settings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.settings-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.settings-panel-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px}
+.settings-fields{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.sfg{display:flex;flex-direction:column;gap:3px}
+.sfg label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.sfg input[type=number],.sfg input[type=text]{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px 9px;font-size:13px;outline:none;transition:border-color 0.15s;width:90px}
+.sfg input:focus{border-color:var(--blue)}
+.toggle-check{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text);padding-bottom:1px}
+.toggle-check input[type=checkbox]{width:14px;height:14px;cursor:pointer;accent-color:var(--blue);flex-shrink:0}
+.pcls-row{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--bg);border:1px solid var(--border);border-radius:7px;cursor:pointer;font-size:12px;color:var(--muted);margin-top:2px}
+.pcls-row input[type=checkbox]{cursor:pointer;accent-color:var(--blue);width:13px;height:13px;flex-shrink:0}
+
+.swr-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.swr-row label{font-size:12px;color:var(--muted);font-weight:500}
+.swr-input{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:13px;outline:none;width:68px;transition:border-color 0.15s}
+.swr-input:focus{border-color:var(--blue)}
+
+.notif{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 16px;font-size:13px;z-index:2000;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:320px;box-shadow:var(--shadow)}
+.notif.show{transform:translateY(0);opacity:1}
+.notif.ok{border-color:var(--green)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+@media(max-width:1100px){.global-settings{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){
+  .form-grid-2{grid-template-columns:1fr}
+  .scenario-results{grid-template-columns:1fr 1fr!important}
+  .main{padding:14px 16px}
+  .header{padding:0 16px}
+  .global-settings{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .scenario-results{grid-template-columns:1fr!important}
+  .summary-grid{grid-template-columns:1fr!important}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+      <rect width="30" height="30" rx="9" fill="#964734"/>
+      <path d="M8 22 C8 22 10 14 15 14 C20 14 22 8 22 8" stroke="white" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <circle cx="15" cy="10" r="3" fill="white" opacity="0.9"/>
+      <path d="M10 22 L20 22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h1>Pension Planner <span>Retirement</span></h1>
+  </div>
+  <div class="header-actions">
+    <a href="index.html" class="btn btn-ghost btn-sm">&#8592; Portfolio Tracker</a>
+    <button class="btn btn-ghost btn-sm" onclick="resetAll()">Reset All</button>
+    <button class="btn btn-primary" id="addBtn" onclick="addScenario()">+ Add Scenario</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="page-intro">
+    <div class="page-intro-text">
+      <strong>Model up to 5 retirement scenarios</strong> — adjust contributions, return rate, and retirement age to compare projected outcomes side by side.
+    </div>
+    <div class="swr-row">
+      <label for="swrInput">Safe withdrawal rate:</label>
+      <input type="number" id="swrInput" class="swr-input" value="4" min="1" max="10" step="0.5" oninput="recalcAll()">
+      <span style="font-size:13px;color:var(--muted)">% / yr</span>
+    </div>
+  </div>
+
+  <div class="global-settings">
+    <!-- State Pension -->
+    <div class="settings-panel">
+      <div class="settings-panel-title">&#127468;&#127463; UK State Pension</div>
+      <div style="margin-bottom:10px">
+        <label class="toggle-check">
+          <input type="checkbox" id="spEnabled" checked onchange="recalcAll()">
+          Include State Pension
+        </label>
+      </div>
+      <div class="settings-fields">
+        <div class="sfg">
+          <label>State pension age</label>
+          <input type="number" id="spAge" value="66" min="60" max="75" oninput="recalcAll()">
+        </div>
+        <div class="sfg">
+          <label>Annual amount (£)</label>
+          <input type="number" id="spAmount" value="11502" min="0" step="100" oninput="recalcAll()">
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted)">2024/25 full new State Pension: £11,502.40/yr</div>
+    </div>
+
+    <!-- Inflation -->
+    <div class="settings-panel">
+      <div class="settings-panel-title">&#128200; Inflation</div>
+      <div class="settings-fields" style="margin-bottom:10px">
+        <div class="sfg">
+          <label>Annual rate (%)</label>
+          <input type="number" id="inflationRate" value="3.5" min="0" max="15" step="0.5" oninput="recalcAll()">
+        </div>
+      </div>
+      <label class="toggle-check">
+        <input type="checkbox" id="showReal" onchange="recalcAll()">
+        Show pot values in today's money
+      </label>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted)">UK CPI ~3.5% (May 2025). Real values deflate the projected pot to today's purchasing power.</div>
+    </div>
+
+    <!-- Assumptions reminder -->
+    <div class="settings-panel">
+      <div class="settings-panel-title">&#8505;&#65039; Key Assumptions</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.7">
+        &#8226; Contributions invested at month start, compounded monthly<br>
+        &#8226; State pension reduces private pot draw (same total income, pot lasts longer)<br>
+        &#8226; PCLS: 25% tax-free lump sum at retirement (capped £268,275)<br>
+        &#8226; Tax: UK 2024/25 bands — no NI on pension drawdown<br>
+        &#8226; Pot still invested during drawdown at the same return rate
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary stat cards -->
+  <div class="summary-grid" id="summaryGrid" style="grid-template-columns:repeat(1,1fr)"></div>
+
+  <!-- Projection chart -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <span class="chart-title">Pension Pot Projection</span>
+      <span style="font-size:12px;color:var(--muted)" id="chartSubtitle"></span>
+    </div>
+    <div class="chart-wrap"><canvas id="projChart"></canvas></div>
+    <p class="chart-note">Solid line = accumulation &middot; Dashed = drawdown &middot; Gold marker = min access age 57 &middot; Green marker = State Pension age</p>
+  </div>
+
+  <!-- Scenario input cards -->
+  <div class="scenarios-grid" id="scenariosGrid" style="grid-template-columns:repeat(1,1fr)"></div>
+
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+const COLORS = ['#0FA4AF','#1a9e48','#7c3aed','#f59e0b','#024950'];
+const COLOR_NAMES = ['blue','green','purple','gold','teal'];
+
+const defaultScenario = () => ({
+  name: '',
+  currentAge: '',
+  retirementAge: 65,
+  currentPot: 0,
+  personalContrib: 500,
+  employerContrib: 0,
+  returnRate: 6,
+  contribGrowth: 0,
+  takePCLS: false,
+  monthlyWithdrawal: ''
+});
+
+let scenarios = [];
+let chart = null;
+let chartBaseAge = null;
+let chartTotalYears = 0;
+
+function getStatePension() {
+  return {
+    enabled: document.getElementById('spEnabled').checked,
+    age: parseFloat(document.getElementById('spAge').value) || 66,
+    amount: parseFloat(document.getElementById('spAmount').value) || 11502
+  };
+}
+
+function getInflation() {
+  return {
+    rate: parseFloat(document.getElementById('inflationRate').value) || 3.5,
+    showReal: document.getElementById('showReal').checked
+  };
+}
+
+function getSWR() {
+  return (parseFloat(document.getElementById('swrInput').value) || 4) / 100;
+}
+
+function saveSettings() {
+  localStorage.setItem('pension_settings', JSON.stringify({
+    swr: document.getElementById('swrInput').value,
+    spEnabled: document.getElementById('spEnabled').checked,
+    spAge: document.getElementById('spAge').value,
+    spAmount: document.getElementById('spAmount').value,
+    inflationRate: document.getElementById('inflationRate').value,
+    showReal: document.getElementById('showReal').checked
+  }));
+}
+
+function loadSettings() {
+  const raw = localStorage.getItem('pension_settings');
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    if (s.swr != null) document.getElementById('swrInput').value = s.swr;
+    if (s.spEnabled != null) document.getElementById('spEnabled').checked = s.spEnabled;
+    if (s.spAge != null) document.getElementById('spAge').value = s.spAge;
+    if (s.spAmount != null) document.getElementById('spAmount').value = s.spAmount;
+    if (s.inflationRate != null) document.getElementById('inflationRate').value = s.inflationRate;
+    if (s.showReal != null) document.getElementById('showReal').checked = s.showReal;
+  } catch(e) {}
+}
+
+function save() {
+  localStorage.setItem('pension_scenarios', JSON.stringify(scenarios));
+  saveSettings();
+}
+
+function load() {
+  const raw = localStorage.getItem('pension_scenarios');
+  if (raw) {
+    try { scenarios = JSON.parse(raw); } catch(e) { scenarios = []; }
+  }
+  loadSettings();
+  if (scenarios.length === 0) {
+    scenarios.push(Object.assign(defaultScenario(), {name: 'Scenario 1'}));
+  }
+}
+
+function calcProjection(sc) {
+  const age = parseFloat(sc.currentAge);
+  const retAge = parseFloat(sc.retirementAge);
+  const pot = parseFloat(sc.currentPot) || 0;
+  const personal = parseFloat(sc.personalContrib) || 0;
+  const employer = parseFloat(sc.employerContrib) || 0;
+  const rate = parseFloat(sc.returnRate) || 0;
+  const growthRate = parseFloat(sc.contribGrowth) || 0;
+
+  if (!age || !retAge || retAge <= age) return null;
+
+  const years = retAge - age;
+  const monthlyRate = rate / 100 / 12;
+  let totalMonthly = personal + employer;
+  const points = [];
+
+  let currentPot = pot;
+  points.push({ year: 0, age: age, value: currentPot });
+
+  for (let y = 1; y <= years; y++) {
+    if (y > 1 && growthRate > 0) totalMonthly *= (1 + growthRate / 100);
+    for (let m = 0; m < 12; m++) {
+      currentPot = currentPot * (1 + monthlyRate) + totalMonthly;
+    }
+    points.push({ year: y, age: age + y, value: Math.round(currentPot) });
+  }
+
+  return points;
+}
+
+function calcDrawdown(sc, rawFinalPot) {
+  let lumpSum = 0;
+  let finalPot = rawFinalPot;
+  if (sc.takePCLS && finalPot > 0) {
+    lumpSum = Math.round(Math.min(finalPot * 0.25, 268275));
+    finalPot = Math.round(finalPot - lumpSum);
+  }
+
+  const retAge = parseFloat(sc.retirementAge);
+  const rate = parseFloat(sc.returnRate) || 0;
+  const monthlyRate = rate / 100 / 12;
+  const swr = getSWR();
+  const hasCustom = sc.monthlyWithdrawal !== '' && sc.monthlyWithdrawal !== undefined && sc.monthlyWithdrawal !== null;
+  const targetW = hasCustom ? (parseFloat(sc.monthlyWithdrawal) || 0) : (finalPot * swr / 12);
+
+  if (finalPot <= 0 || targetW <= 0) {
+    return { points: [], depletionAge: null, sustainable: true, monthlyWithdrawal: targetW, lumpSum, potForDrawdown: finalPot };
+  }
+
+  const sp = getStatePension();
+  const points = [];
+  let pot = finalPot;
+  let depletionAge = null;
+  const MAX_YEARS = 80;
+
+  for (let y = 1; y <= MAX_YEARS; y++) {
+    const ageThisYear = retAge + y;
+    const spMonthly = (sp.enabled && ageThisYear >= sp.age) ? sp.amount / 12 : 0;
+    const privateNeeded = Math.max(0, targetW - spMonthly);
+
+    let depleted = false;
+    for (let m = 0; m < 12; m++) {
+      pot = pot * (1 + monthlyRate) - privateNeeded;
+      if (pot <= 0 && privateNeeded > 0) {
+        depletionAge = retAge + (y - 1) + (m + 1) / 12;
+        depleted = true;
+        break;
+      }
+    }
+    points.push({ year: y, age: retAge + y, value: Math.max(0, Math.round(pot)) });
+    if (depleted) break;
+  }
+
+  return { points, depletionAge, sustainable: depletionAge === null, monthlyWithdrawal: targetW, lumpSum, potForDrawdown: finalPot };
+}
+
+function calcUKIncomeTax(annualGross) {
+  if (annualGross <= 0) return 0;
+  let pa = 12570;
+  if (annualGross > 125140) pa = 0;
+  else if (annualGross > 100000) pa = Math.max(0, 12570 - (annualGross - 100000) / 2);
+  let tax = 0;
+  if (annualGross > pa) tax += (Math.min(annualGross, 50270) - pa) * 0.20;
+  if (annualGross > 50270) tax += (Math.min(annualGross, 125140) - 50270) * 0.40;
+  if (annualGross > 125140) tax += (annualGross - 125140) * 0.45;
+  return Math.max(0, tax);
+}
+
+function fmt(n) {
+  if (n >= 1e6) return '£' + (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '£' + Math.round(n / 1e3) + 'k';
+  return '£' + Math.round(n);
+}
+
+function fmtFull(n) {
+  return '£' + Math.round(n).toLocaleString('en-GB');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function recalcAll() {
+  save();
+  renderSummary();
+  renderChart();
+}
+
+function renderSummary() {
+  const swr = getSWR();
+  const sp = getStatePension();
+  const infl = getInflation();
+  const grid = document.getElementById('summaryGrid');
+  const active = scenarios.filter(sc => sc.currentAge && sc.retirementAge && parseFloat(sc.retirementAge) > parseFloat(sc.currentAge));
+
+  if (active.length === 0) {
+    grid.innerHTML = '';
+    grid.style.gridTemplateColumns = 'repeat(1,1fr)';
+    document.getElementById('chartSubtitle').textContent = '';
+    return;
+  }
+
+  const cols = Math.min(active.length, 5);
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(475px, 1fr))`;
+  grid.style.overflowX = 'auto';
+  grid.style.paddingBottom = '8px';
+
+  grid.innerHTML = scenarios.map((sc, i) => {
+    const proj = calcProjection(sc);
+    if (!proj) return '';
+
+    const rawFinalPot = proj[proj.length - 1].value;
+    const yearsToRet = proj.length - 1;
+    const inflFactor = Math.pow(1 + infl.rate / 100, yearsToRet);
+    const realFinalPot = Math.round(rawFinalPot / inflFactor);
+    const displayPot = infl.showReal ? realFinalPot : rawFinalPot;
+
+    const dd = calcDrawdown(sc, rawFinalPot);
+    const { lumpSum, monthlyWithdrawal: targetW, depletionAge, sustainable, potForDrawdown } = dd;
+
+    const annualGross = targetW * 12;
+    const annualTax = calcUKIncomeTax(annualGross);
+    const netMonthly = targetW - annualTax / 12;
+    const effRate = annualGross > 0 ? (annualTax / annualGross * 100).toFixed(1) : '0.0';
+
+    const spMonthly = sp.enabled ? sp.amount / 12 : 0;
+    const annualGrossWithSP = (targetW + spMonthly) * 12;
+    const annualTaxWithSP = sp.enabled ? calcUKIncomeTax(annualGrossWithSP) : annualTax;
+    const netMonthlyWithSP = targetW + spMonthly - annualTaxWithSP / 12;
+
+    const dNet = infl.showReal ? netMonthly / inflFactor : netMonthly;
+    const dNetWithSP = infl.showReal ? netMonthlyWithSP / inflFactor : netMonthlyWithSP;
+    const dSpMonthly = infl.showReal ? spMonthly / inflFactor : spMonthly;
+    const dTax = infl.showReal ? (annualTax / 12) / inflFactor : annualTax / 12;
+    const dTaxWithSP = infl.showReal ? (annualTaxWithSP / 12) / inflFactor : annualTaxWithSP / 12;
+    const realLabel = infl.showReal ? ' (real)' : '';
+
+    const depStr = depletionAge
+      ? `Age ${Math.floor(depletionAge)} (${Math.round(depletionAge - parseFloat(sc.retirementAge))}yr)`
+      : (sustainable ? 'Sustainable &#8734;' : '&#8212;');
+    const depColor = depletionAge ? 'var(--red)' : 'var(--green)';
+
+    const cn = COLOR_NAMES[i];
+    const name = sc.name || `Scenario ${i + 1}`;
+    const potLabel = infl.showReal ? `${fmtFull(displayPot)} real` : fmtFull(displayPot);
+
+    return `<div class="stat-card ${cn}">
+      <div class="stat-name">${escHtml(name)}</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+        <div style="min-width:0">
+          <div class="stat-label">Pot at retirement${infl.showReal ? ' (real)' : ''}</div>
+          <div class="stat-value" style="color:${COLORS[i]}">${potLabel}</div>
+          <div class="stat-sub">${lumpSum > 0 ? `PCLS: ${fmtFull(lumpSum)} tax-free` : `Age ${sc.retirementAge} (${yearsToRet}yr)`}</div>
+        </div>
+        <div style="min-width:0">
+          <div class="stat-label">Net at retirement${realLabel}</div>
+          <div class="stat-value">${fmtFull(dNet)}/mo</div>
+          <div class="stat-sub" style="color:var(--red)">-${fmtFull(dTax)} tax (${effRate}%)</div>
+        </div>
+        <div style="min-width:0">
+          <div class="stat-label">${sp.enabled ? `With state pension (age ${sp.age})${realLabel}` : `Net monthly${realLabel}`}</div>
+          <div class="stat-value" style="color:var(--green)">${fmtFull(sp.enabled ? dNetWithSP : dNet)}/mo</div>
+          <div class="stat-sub">${sp.enabled ? `+${fmtFull(dSpMonthly)}/mo SP income` : 'after UK income tax'}</div>
+        </div>
+        <div style="min-width:0">
+          <div class="stat-label">${sp.enabled ? 'Tax with state pension' : 'Est. tax'}</div>
+          <div class="stat-value" style="color:var(--red)">-${fmtFull(sp.enabled ? dTaxWithSP : dTax)}/mo</div>
+          <div class="stat-sub">${sp.enabled ? (annualGrossWithSP > 0 ? (annualTaxWithSP / annualGrossWithSP * 100).toFixed(1) : '0.0') : effRate}% effective</div>
+        </div>
+        <div style="min-width:0">
+          <div class="stat-label">Pot depletes</div>
+          <div class="stat-value" style="color:${depColor}">${depStr}</div>
+          <div class="stat-sub">${sustainable ? 'pot outlasts you' : 'then &#163;0'}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function scenarioResultHtml(sc, i, proj, dd) {
+  const swr = getSWR();
+  const sp = getStatePension();
+  const infl = getInflation();
+  const rawFinalPot = proj[proj.length - 1].value;
+  const yearsToRet = proj.length - 1;
+  const inflFactor = Math.pow(1 + infl.rate / 100, yearsToRet);
+  const realFinalPot = Math.round(rawFinalPot / inflFactor);
+  const displayPot = infl.showReal ? realFinalPot : rawFinalPot;
+
+  const { lumpSum, monthlyWithdrawal: targetW, depletionAge, sustainable, potForDrawdown } = dd;
+
+  const annualGross = targetW * 12;
+  const annualTax = calcUKIncomeTax(annualGross);
+  const netMonthly = targetW - annualTax / 12;
+
+  const spMonthly = sp.enabled ? sp.amount / 12 : 0;
+  const annualGrossWithSP = (targetW + spMonthly) * 12;
+  const annualTaxWithSP = sp.enabled ? calcUKIncomeTax(annualGrossWithSP) : annualTax;
+  const netWithSP = targetW + spMonthly - annualTaxWithSP / 12;
+
+  const dNet = infl.showReal ? netMonthly / inflFactor : netMonthly;
+  const dNetWithSP = infl.showReal ? netWithSP / inflFactor : netWithSP;
+  const dSpMonthly = infl.showReal ? spMonthly / inflFactor : spMonthly;
+  const dTax = infl.showReal ? (annualTax / 12) / inflFactor : annualTax / 12;
+  const realLabel = infl.showReal ? ' (real)' : '';
+
+  const depStr = depletionAge ? `Age ${Math.floor(depletionAge)}` : (sustainable ? 'Sustainable' : '&#8212;');
+  const depColor = depletionAge ? 'var(--red)' : 'var(--green)';
+  const depSub = depletionAge
+    ? `${Math.round(depletionAge - parseFloat(sc.retirementAge))}yr drawdown`
+    : 'pot outlasts you';
+
+  const potLabel = infl.showReal ? `${fmtFull(displayPot)} real` : fmtFull(displayPot);
+  const potSub = lumpSum > 0 ? `+${fmtFull(lumpSum)} PCLS tax-free` : `${yearsToRet}yr to go`;
+
+  return `<div class="scenario-results" style="grid-template-columns:repeat(5,1fr)">
+    <div class="res-item" style="min-width:0">
+      <div class="res-label">Pot at retirement${infl.showReal ? ' (real)' : ''}</div>
+      <div class="res-value" style="color:${COLORS[i]}">${potLabel}</div>
+      <div class="res-sub">${potSub}</div>
+    </div>
+    <div class="res-item" style="min-width:0">
+      <div class="res-label">Net at retirement${realLabel}</div>
+      <div class="res-value">${fmtFull(dNet)}/mo</div>
+      <div class="res-sub" style="color:var(--red)">-${fmtFull(dTax)} tax</div>
+    </div>
+    <div class="res-item" style="min-width:0">
+      <div class="res-label">${sp.enabled ? `Net w/ state pension${realLabel}` : `Net monthly${realLabel}`}</div>
+      <div class="res-value" style="color:var(--green)">${fmtFull(sp.enabled ? dNetWithSP : dNet)}/mo</div>
+      <div class="res-sub">${sp.enabled ? `from age ${sp.age}` : 'after UK income tax'}</div>
+    </div>
+    <div class="res-item" style="min-width:0">
+      <div class="res-label">State pension${realLabel}</div>
+      <div class="res-value" style="color:${sp.enabled ? 'var(--teal)' : 'var(--muted)'}">${sp.enabled ? `+${fmtFull(dSpMonthly)}/mo` : '&#8212;'}</div>
+      <div class="res-sub">${sp.enabled ? `from age ${sp.age}` : 'not included'}</div>
+    </div>
+    <div class="res-item" style="min-width:0">
+      <div class="res-label">Pot runs out</div>
+      <div class="res-value" style="color:${depColor}">${depStr}</div>
+      <div class="res-sub">${depSub}</div>
+    </div>
+  </div>`;
+}
+
+function renderChart() {
+  if (chart) { chart.destroy(); chart = null; }
+
+  const canvas = document.getElementById('projChart');
+  const ctx = canvas.getContext('2d');
+  const infl = getInflation();
+  const sp = getStatePension();
+
+  const datasets = [];
+  chartBaseAge = null;
+  let maxAge = 0;
+
+  scenarios.forEach(sc => {
+    const proj = calcProjection(sc);
+    if (!proj) return;
+    const age = parseFloat(sc.currentAge);
+    if (chartBaseAge === null || age < chartBaseAge) chartBaseAge = age;
+
+    const rawFinalPot = proj[proj.length - 1].value;
+    const dd = calcDrawdown(sc, rawFinalPot);
+    const endAge = dd && dd.points.length
+      ? dd.points[dd.points.length - 1].age
+      : parseFloat(sc.retirementAge);
+    if (endAge > maxAge) maxAge = endAge;
+  });
+
+  if (chartBaseAge === null) {
+    document.getElementById('chartSubtitle').textContent = 'Enter scenario details below to see projections';
+    return;
+  }
+
+  chartTotalYears = maxAge - chartBaseAge;
+  const labels = [];
+  for (let y = 0; y <= chartTotalYears; y++) labels.push(`Age ${chartBaseAge + y}`);
+
+  scenarios.forEach((sc, i) => {
+    const proj = calcProjection(sc);
+    if (!proj) return;
+
+    const age = parseFloat(sc.currentAge);
+    const retAge = parseFloat(sc.retirementAge);
+    const accOffset = age - chartBaseAge;
+    const retOffset = retAge - chartBaseAge;
+
+    const accData = new Array(chartTotalYears + 1).fill(null);
+    proj.forEach((p, idx) => {
+      const labelIdx = accOffset + idx;
+      if (labelIdx <= chartTotalYears) {
+        const yearsFromNow = p.year;
+        accData[labelIdx] = infl.showReal
+          ? Math.round(p.value / Math.pow(1 + infl.rate / 100, yearsFromNow))
+          : p.value;
+      }
+    });
+
+    datasets.push({
+      label: sc.name || `Scenario ${i + 1}`,
+      data: accData,
+      borderColor: COLORS[i],
+      backgroundColor: COLORS[i] + '18',
+      borderWidth: 2,
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      fill: false,
+      tension: 0.3,
+      spanGaps: false
+    });
+
+    const rawFinalPot = proj[proj.length - 1].value;
+    const dd = calcDrawdown(sc, rawFinalPot);
+    if (dd && dd.points.length) {
+      const ddData = new Array(chartTotalYears + 1).fill(null);
+      const yearsToRet = retAge - age;
+      const bridgeVal = infl.showReal
+        ? Math.round(dd.potForDrawdown / Math.pow(1 + infl.rate / 100, yearsToRet))
+        : dd.potForDrawdown;
+      if (retOffset <= chartTotalYears) ddData[retOffset] = bridgeVal;
+
+      dd.points.forEach(p => {
+        const labelIdx = p.age - chartBaseAge;
+        if (labelIdx >= 0 && labelIdx <= chartTotalYears) {
+          const yearsFromNow = p.age - age;
+          ddData[labelIdx] = infl.showReal
+            ? Math.round(p.value / Math.pow(1 + infl.rate / 100, yearsFromNow))
+            : p.value;
+        }
+      });
+
+      datasets.push({
+        label: `${sc.name || `Scenario ${i + 1}`} (drawdown)`,
+        data: ddData,
+        borderColor: COLORS[i],
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        fill: false,
+        tension: 0.3,
+        spanGaps: false
+      });
+    }
+  });
+
+  const scenarioCount = datasets.filter(d => !d.label.includes('(drawdown)')).length;
+  const realTag = infl.showReal ? ' · real (today\'s £)' : '';
+  document.getElementById('chartSubtitle').textContent =
+    `${scenarioCount} scenario${scenarioCount > 1 ? 's' : ''} — solid = accumulation · dashed = drawdown${realTag}`;
+
+  const milestonePlugin = {
+    id: 'milestones',
+    afterDraw(ch) {
+      if (chartBaseAge === null) return;
+      const milestones = [
+        { age: 57, label: 'Min access (57)', r: 245, g: 158, b: 11 }
+      ];
+      if (sp.enabled) milestones.push({ age: sp.age, label: `State Pension (${sp.age})`, r: 34, g: 197, b: 94 });
+
+      const { ctx: c, chartArea, scales } = ch;
+      c.save();
+      milestones.forEach(({ age, label, r, g, b }) => {
+        const labelIdx = age - chartBaseAge;
+        if (labelIdx < 0 || labelIdx > chartTotalYears) return;
+        const x = scales.x.getPixelForValue(labelIdx);
+        if (!x || x < chartArea.left || x > chartArea.right) return;
+
+        c.setLineDash([3, 4]);
+        c.strokeStyle = `rgba(${r},${g},${b},0.45)`;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(x, chartArea.top + 14);
+        c.lineTo(x, chartArea.bottom);
+        c.stroke();
+
+        c.setLineDash([]);
+        c.font = '9px -apple-system, BlinkMacSystemFont, sans-serif';
+        c.textAlign = 'center';
+        c.fillStyle = `rgba(${r},${g},${b},0.85)`;
+        c.fillText(label, x, chartArea.top + 10);
+      });
+      c.restore();
+    }
+  };
+
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    plugins: [milestonePlugin],
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            color: '#5b8e95',
+            boxWidth: 14,
+            font: { size: 12 },
+            padding: 16,
+            filter: item => !item.text.includes('(drawdown)')
+          }
+        },
+        tooltip: {
+          backgroundColor: '#ffffff',
+          borderColor: '#c8e8ed',
+          borderWidth: 1,
+          titleColor: '#003135',
+          bodyColor: '#5b8e95',
+          padding: 10,
+          callbacks: {
+            label: ctx => {
+              if (ctx.raw === null) return null;
+              const isDrawdown = ctx.dataset.label.includes('(drawdown)');
+              const tag = isDrawdown ? ' drawdown' : '';
+              const realTag = infl.showReal ? ' (real)' : '';
+              return `${ctx.dataset.label.replace(' (drawdown)', '')}${tag}${realTag}: ${fmtFull(ctx.raw)}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#5b8e95', font: { size: 11 }, maxTicksLimit: 14 },
+          grid: { color: 'rgba(200,232,237,0.8)' },
+          border: { color: '#c8e8ed' }
+        },
+        y: {
+          min: 0,
+          ticks: {
+            color: '#5b8e95',
+            font: { size: 11 },
+            callback: v => fmt(v)
+          },
+          grid: { color: 'rgba(200,232,237,0.8)' },
+          border: { color: '#c8e8ed' },
+          title: {
+            display: infl.showReal,
+            text: "Today's money (£)",
+            color: '#5b8e95',
+            font: { size: 11 }
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderScenarios() {
+  const grid = document.getElementById('scenariosGrid');
+  const n = scenarios.length;
+  grid.style.gridTemplateColumns = `repeat(${n <= 1 ? 1 : n}, minmax(475px, 1fr))`;
+  grid.style.overflowX = 'auto';
+  grid.style.paddingBottom = '8px';
+
+  grid.innerHTML = scenarios.map((sc, i) => {
+    const proj = calcProjection(sc);
+    const swr = getSWR();
+    const rawFinalPot = proj ? proj[proj.length - 1].value : 0;
+    const hasResult = proj !== null;
+
+    const dd = hasResult ? calcDrawdown(sc, rawFinalPot) : null;
+    const depletionAge = dd ? dd.depletionAge : null;
+    const withdrawalPlaceholder = hasResult ? `auto: ${fmt(dd.potForDrawdown * swr / 12)}/mo` : 'auto';
+
+    return `<div class="scenario-card c${i}">
+      <div class="scenario-head">
+        <input class="scenario-name-input" type="text" value="${escHtml(sc.name || `Scenario ${i+1}`)}"
+          oninput="updateField(${i},'name',this.value)"
+          placeholder="Scenario ${i+1}">
+        ${n > 1 ? `<button class="btn btn-danger btn-sm" onclick="removeScenario(${i})" style="flex-shrink:0">Remove</button>` : ''}
+      </div>
+
+      <div class="form-grid-2">
+        <div class="fg">
+          <label>Current age</label>
+          <input type="number" value="${sc.currentAge}" min="16" max="80"
+            oninput="updateField(${i},'currentAge',this.value)" placeholder="e.g. 30">
+        </div>
+        <div class="fg">
+          <label>Retirement age</label>
+          <input type="number" value="${sc.retirementAge}" min="40" max="90"
+            oninput="updateField(${i},'retirementAge',this.value)" placeholder="e.g. 65">
+        </div>
+        <div class="fg">
+          <label>Current pot (£)</label>
+          <input type="number" value="${sc.currentPot}" min="0"
+            oninput="updateField(${i},'currentPot',this.value)" placeholder="0">
+        </div>
+        <div class="fg">
+          <label>Annual return (%)</label>
+          <input type="number" value="${sc.returnRate}" min="0" max="30" step="0.5"
+            oninput="updateField(${i},'returnRate',this.value)">
+        </div>
+        <div class="fg">
+          <label>Monthly — you (£)</label>
+          <input type="number" value="${sc.personalContrib}" min="0"
+            oninput="updateField(${i},'personalContrib',this.value)" placeholder="0">
+        </div>
+        <div class="fg">
+          <label>Monthly — employer (£)</label>
+          <input type="number" value="${sc.employerContrib}" min="0"
+            oninput="updateField(${i},'employerContrib',this.value)" placeholder="0">
+        </div>
+        <div class="fg">
+          <label>Contribution growth (%/yr)</label>
+          <input type="number" value="${sc.contribGrowth}" min="0" max="15" step="0.5"
+            oninput="updateField(${i},'contribGrowth',this.value)" placeholder="0">
+        </div>
+        <div class="fg">
+          <label>Monthly drawdown (£) — blank = SWR auto</label>
+          <input type="number" value="${sc.monthlyWithdrawal}" min="0"
+            oninput="updateField(${i},'monthlyWithdrawal',this.value)" placeholder="${withdrawalPlaceholder}">
+        </div>
+      </div>
+
+      <label class="pcls-row" style="margin-top:10px">
+        <input type="checkbox" ${sc.takePCLS ? 'checked' : ''}
+          onchange="updateCheckbox(${i},'takePCLS',this.checked)">
+        Take 25% tax-free lump sum (PCLS) at retirement — capped at £268,275
+      </label>
+
+      ${hasResult
+        ? scenarioResultHtml(sc, i, proj, dd)
+        : `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border2);font-size:12px;color:var(--muted);text-align:center">
+            Enter current age and retirement age to see projection
+          </div>`}
+    </div>`;
+  }).join('');
+
+  document.getElementById('addBtn').disabled = scenarios.length >= 5;
+  document.getElementById('addBtn').style.opacity = scenarios.length >= 5 ? '0.45' : '1';
+}
+
+function updateField(i, field, value) {
+  scenarios[i][field] = field === 'name' ? value : (value === '' ? '' : parseFloat(value) !== parseFloat(value) ? value : parseFloat(value));
+  save();
+  renderSummary();
+  renderChart();
+
+  const cards = document.querySelectorAll('.scenario-card');
+  const card = cards[i];
+  if (!card) return;
+  const sc = scenarios[i];
+  const proj = calcProjection(sc);
+  const swr = getSWR();
+
+  const wInput = card.querySelectorAll('input[type=number]')[7];
+  if (wInput && proj) {
+    const dd0 = calcDrawdown(sc, proj[proj.length - 1].value);
+    wInput.placeholder = `auto: ${fmt(dd0.potForDrawdown * swr / 12)}/mo`;
+  }
+
+  const dd = proj ? calcDrawdown(sc, proj[proj.length - 1].value) : null;
+  let resEl = card.querySelector('.scenario-results') || card.querySelector('.scenario-no-result');
+  const newResHtml = proj
+    ? scenarioResultHtml(sc, i, proj, dd)
+    : `<div class="scenario-no-result" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border2);font-size:12px;color:var(--muted);text-align:center">
+        Enter current age and retirement age to see projection
+      </div>`;
+  if (resEl) resEl.outerHTML = newResHtml;
+  else card.insertAdjacentHTML('beforeend', newResHtml);
+}
+
+function updateCheckbox(i, field, checked) {
+  scenarios[i][field] = checked;
+  save();
+  renderSummary();
+  renderChart();
+
+  const cards = document.querySelectorAll('.scenario-card');
+  const card = cards[i];
+  if (!card) return;
+  const sc = scenarios[i];
+  const proj = calcProjection(sc);
+  const dd = proj ? calcDrawdown(sc, proj[proj.length - 1].value) : null;
+  let resEl = card.querySelector('.scenario-results') || card.querySelector('.scenario-no-result');
+  if (proj && resEl) resEl.outerHTML = scenarioResultHtml(sc, i, proj, dd);
+}
+
+function addScenario() {
+  if (scenarios.length >= 5) return;
+  const n = scenarios.length + 1;
+  scenarios.push(Object.assign(defaultScenario(), { name: `Scenario ${n}` }));
+  save();
+  renderScenarios();
+  renderSummary();
+  renderChart();
+  notify(`Scenario ${n} added`);
+}
+
+function removeScenario(i) {
+  scenarios.splice(i, 1);
+  save();
+  renderScenarios();
+  renderSummary();
+  renderChart();
+}
+
+function resetAll() {
+  if (!confirm('Reset all scenarios?')) return;
+  scenarios = [Object.assign(defaultScenario(), {name: 'Scenario 1'})];
+  save();
+  renderScenarios();
+  renderSummary();
+  renderChart();
+}
+
+function notify(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = 'notif ok show';
+  clearTimeout(notify._t);
+  notify._t = setTimeout(() => el.className = 'notif', 2200);
+}
+
+load();
+renderScenarios();
+renderSummary();
+renderChart();
+</script>
+</body>
+</html>

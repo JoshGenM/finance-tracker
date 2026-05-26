@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+costs_data.json
+*.egg-info/
+dist/
+.DS_Store

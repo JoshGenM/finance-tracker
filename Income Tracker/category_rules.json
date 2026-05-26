@@ -1,0 +1,228 @@
+{
+  "rules": [
+    {
+      "category": "Groceries",
+      "subcategory": "Supermarket",
+      "keywords": ["tesco", "sainsbury", "asda", "aldi", "lidl", "morrisons", "waitrose", "marks & spencer food", "m&s food", "iceland", "co-op", "coop", "whole foods", "ocado"]
+    },
+    {
+      "category": "Transport",
+      "subcategory": "Fuel",
+      "keywords": ["shell", "bp", "esso", "texaco", "gulf", "total energies", "jet petrol", "moto", "roadchef", "welcome break"]
+    },
+    {
+      "category": "Transport",
+      "subcategory": "Ride Hailing",
+      "keywords": ["uber", "lyft", "bolt", "free now", "addison lee"]
+    },
+    {
+      "category": "Transport",
+      "subcategory": "Public Transport",
+      "keywords": ["tfl", "transport for london", "trainline", "national rail", "avanti", "gwr", "southern rail", "southeastern", "thameslink", "elizabeth line", "london underground", "oyster", "arriva", "stagecoach", "first bus", "megabus", "national express"]
+    },
+    {
+      "category": "Transport",
+      "subcategory": "Parking",
+      "keywords": ["ncp", "q-park", "ringgo", "justpark", "parkopedia", "rcp parking", "parking"]
+    },
+    {
+      "category": "Eating Out",
+      "subcategory": "Restaurant",
+      "keywords": ["mcdonalds", "mcdonald's", "burger king", "kfc", "subway", "nandos", "wagamama", "zizzi", "prezzo", "ask italian", "pizza hut", "dominos", "papa johns", "five guys", "honest burger", "leon", "pret", "pret a manger", "greggs", "costa", "caffe nero", "starbucks", "eat", "itsu"]
+    },
+    {
+      "category": "Eating Out",
+      "subcategory": "Delivery",
+      "keywords": ["deliveroo", "uber eats", "just eat", "just-eat"]
+    },
+    {
+      "category": "Entertainment",
+      "subcategory": "Streaming",
+      "keywords": ["netflix", "disney+", "disney plus", "amazon prime", "prime video", "apple tv", "now tv", "nowtv", "bbc iplayer", "channel 4", "paramount+", "hbo", "mubi", "curiosity stream"]
+    },
+    {
+      "category": "Entertainment",
+      "subcategory": "Music",
+      "keywords": ["spotify", "apple music", "tidal", "amazon music", "youtube music", "deezer"]
+    },
+    {
+      "category": "Entertainment",
+      "subcategory": "Gaming",
+      "keywords": ["steam", "playstation", "xbox", "nintendo", "epic games", "humble bundle", "gog", "twitch"]
+    },
+    {
+      "category": "Entertainment",
+      "subcategory": "Cinema / Events",
+      "keywords": ["odeon", "cineworld", "vue cinema", "picturehouse", "ticketmaster", "see tickets", "eventbrite", "stubhub", "axs"]
+    },
+    {
+      "category": "Subscriptions",
+      "subcategory": "Software",
+      "keywords": ["adobe", "microsoft", "google one", "dropbox", "icloud", "notion", "slack", "zoom", "1password", "lastpass", "nordvpn", "expressvpn", "github"]
+    },
+    {
+      "category": "Subscriptions",
+      "subcategory": "News / Magazines",
+      "keywords": ["times", "guardian", "telegraph", "financial times", "economist", "new statesman", "wired", "substack"]
+    },
+    {
+      "category": "Utilities",
+      "subcategory": "Water",
+      "keywords": ["thames water", "anglian water", "severn trent", "southern water", "yorkshire water", "united utilities", "welsh water", "bristol water"]
+    },
+    {
+      "category": "Utilities",
+      "subcategory": "Energy",
+      "keywords": ["edf", "british gas", "eon", "e.on", "octopus energy", "bulb", "ovo energy", "scottish power", "npower", "shell energy"]
+    },
+    {
+      "category": "Utilities",
+      "subcategory": "Broadband / Phone",
+      "keywords": ["bt broadband", "virgin media", "sky broadband", "talk talk", "plusnet", "vodafone", "o2", "three", "ee mobile", "giffgaff", "smarty", "lebara"]
+    },
+    {
+      "category": "Utilities",
+      "subcategory": "Council Tax",
+      "keywords": ["council tax", "london borough", "city council", "district council", "borough council"]
+    },
+    {
+      "category": "Housing",
+      "subcategory": "Rent",
+      "keywords": ["rent", "letting", "landlord", "property management", "rightmove", "openrent"]
+    },
+    {
+      "category": "Housing",
+      "subcategory": "Mortgage",
+      "keywords": ["mortgage", "nationwide", "halifax", "barclays mortgage", "hsbc mortgage", "santander mortgage", "natwest mortgage"]
+    },
+    {
+      "category": "Health",
+      "subcategory": "Pharmacy",
+      "keywords": ["boots pharmacy", "lloyds pharmacy", "superdrug pharmacy", "well pharmacy", "rowlands pharmacy", "nhs prescription"]
+    },
+    {
+      "category": "Health",
+      "subcategory": "Gym",
+      "keywords": ["pure gym", "david lloyd", "gym group", "anytime fitness", "nuffield health", "virgin active", "fitness first", "better gym", "bannatyne", "equinox"]
+    },
+    {
+      "category": "Health",
+      "subcategory": "Medical",
+      "keywords": ["bupa", "axa health", "vitality health", "nhs", "gp surgery", "dental", "dentist", "optician", "specsavers", "vision express"]
+    },
+    {
+      "category": "Shopping",
+      "subcategory": "Clothing",
+      "keywords": ["zara", "h&m", "uniqlo", "primark", "next", "marks & spencer", "m&s", "asos", "boohoo", "prettylittlething", "topshop", "river island", "hollister", "gap", "nike", "adidas", "new look", "jd sports", "sports direct"]
+    },
+    {
+      "category": "Shopping",
+      "subcategory": "Electronics",
+      "keywords": ["apple", "currys", "argos", "john lewis electronics", "pc world", "scan computers", "amazon electronics"]
+    },
+    {
+      "category": "Shopping",
+      "subcategory": "Online",
+      "keywords": ["amazon", "ebay", "etsy", "paypal", "klarna", "clearpay", "laybuy", "vinted", "depop"]
+    },
+    {
+      "category": "Shopping",
+      "subcategory": "Home",
+      "keywords": ["ikea", "dunelm", "b&q", "homebase", "screwfix", "toolstation", "robert dyas", "wilko", "the range", "home bargains", "b&m"]
+    },
+    {
+      "category": "Income",
+      "subcategory": "Salary",
+      "keywords": ["salary", "payroll", "wages", "pay ", "bacs credit", "employer"]
+    },
+    {
+      "category": "Income",
+      "subcategory": "Freelance",
+      "keywords": ["invoice", "freelance", "consulting", "client payment"]
+    },
+    {
+      "category": "Income",
+      "subcategory": "Benefits",
+      "keywords": ["universal credit", "child benefit", "tax credit", "housing benefit", "pip", "dwp", "hmrc"]
+    },
+    {
+      "category": "Savings",
+      "subcategory": "Transfer Out",
+      "keywords": ["savings pot", "savings transfer", "monzo savings", "starling savings", "isa transfer", "stocks and shares"]
+    },
+    {
+      "category": "Transfers",
+      "subcategory": "Personal",
+      "keywords": ["transfer to", "transfer from", "sent to", "received from", "bank transfer", "faster payment"]
+    },
+    {
+      "category": "Finance",
+      "subcategory": "Fees",
+      "keywords": ["bank charge", "overdraft fee", "late fee", "interest charge", "annual fee", "arrangement fee"]
+    },
+    {
+      "category": "Finance",
+      "subcategory": "Insurance",
+      "keywords": ["insurance", "aviva", "zurich", "axa", "legal & general", "direct line", "admiral", "compare the market", "confused.com"]
+    },
+    {
+      "category": "Finance",
+      "subcategory": "Investment",
+      "keywords": ["hargreaves lansdown", "vanguard", "trading 212", "freetrade", "isa", "sipp", "pension"]
+    },
+    {
+      "category": "Personal Care",
+      "subcategory": "Beauty",
+      "keywords": ["boots", "superdrug", "the body shop", "lush", "salon", "hairdresser", "barber", "beauty"]
+    },
+    {
+      "category": "Travel",
+      "subcategory": "Flights",
+      "keywords": ["british airways", "easyjet", "ryanair", "wizz air", "jet2", "tui", "flybe", "heathrow", "gatwick", "stansted", "luton airport", "expedia", "skyscanner", "booking.com flights"]
+    },
+    {
+      "category": "Travel",
+      "subcategory": "Hotels",
+      "keywords": ["travelodge", "premier inn", "holiday inn", "ibis", "accor", "marriott", "hilton", "airbnb", "booking.com", "hotels.com", "hostelworld"]
+    },
+    {
+      "category": "Education",
+      "subcategory": "Courses",
+      "keywords": ["udemy", "coursera", "skillshare", "linkedin learning", "pluralsight", "masterclass", "tutor"]
+    },
+    {
+      "category": "Charity",
+      "subcategory": "Donation",
+      "keywords": ["charity", "donation", "justgiving", "fundraising", "oxfam", "red cross", "cancer research", "british heart foundation", "rspca", "rspb", "wwf", "nspcc"]
+    }
+  ],
+
+  "merchant_normalisation": {
+    "TESCO SUPERSTORE": "Tesco",
+    "TESCO STORES": "Tesco",
+    "TESCO EXPRESS": "Tesco Express",
+    "SAINSBURYS": "Sainsbury's",
+    "SAINSBURY S": "Sainsbury's",
+    "SAINSBURY'S": "Sainsbury's",
+    "ASDA STORES": "Asda",
+    "MCDONALD S": "McDonald's",
+    "MCDONALDS": "McDonald's",
+    "UBER* EATS": "Uber Eats",
+    "UBER *EATS": "Uber Eats",
+    "AMAZON.CO.UK": "Amazon",
+    "AMAZON PAYMENTS": "Amazon",
+    "AMZN MKTP": "Amazon",
+    "PAYPAL *": "PayPal",
+    "NETFLIX.COM": "Netflix",
+    "SPOTIFY AB": "Spotify",
+    "APPLE.COM/BILL": "Apple",
+    "WWW APPLE COM": "Apple",
+    "GOOGLE *": "Google",
+    "JUST EAT": "Just Eat",
+    "DELIVEROO": "Deliveroo",
+    "UBER BV": "Uber"
+  },
+
+  "uncategorised_label": "Uncategorised",
+  "needs_review_threshold": 0.4
+}

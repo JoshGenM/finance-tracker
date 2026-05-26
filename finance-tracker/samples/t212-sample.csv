@@ -1,0 +1,8 @@
+Ticker,Name,Notes,Quantity,Average price,Currency (Price),Current price,Currency (Result),Result,Total return
+AAPL,Apple Inc,,10,145.23,USD,175.50,GBP,186.23,17.42%
+MSFT,Microsoft Corporation,,8,290.10,USD,415.30,GBP,612.14,36.16%
+VWRL,Vanguard FTSE All-World UCITS ETF,,50,98.45,GBP,105.30,GBP,342.50,6.96%
+TSLA,Tesla Inc,,5,185.60,USD,172.40,GBP,-46.63,-6.56%
+NVDA,NVIDIA Corporation,,12,52.30,USD,875.40,GBP,5832.41,1571.90%
+IWDA,iShares Core MSCI World UCITS ETF,,30,75.20,GBP,82.45,GBP,217.50,9.64%
+AMZN,Amazon.com Inc,,6,148.75,USD,185.60,GBP,145.93,22.42%

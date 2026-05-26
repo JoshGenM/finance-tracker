@@ -1,0 +1,21 @@
+InvestEngine — Valuation Statement (Sample)
+============================================
+Account: Stocks & Shares ISA
+Valuation Date: 28/04/26
+
+Valuation Table
+---------------
+Date        Security Name                                   Type            Shares      Book Cost    Market Value    Weight
+----------  ----------------------------------------------  --------------  ----------  -----------  --------------  ------
+28/04/26    Vanguard FTSE All-World UCITS ETF / ISIN IE00B3RBWM25      Equities        125.4321    £  2,100.00    £  2,734.42     22.50%
+28/04/26    iShares Core MSCI World UCITS ETF / ISIN IE00B4L5Y983      Equities        210.8750    £  3,500.00    £  3,993.11     32.85%
+28/04/26    Vanguard LifeStrategy 80% Equity / ISIN GB00B4PQW151       Equities         98.1200    £  2,200.00    £  2,460.78     20.25%
+28/04/26    iShares Global Clean Energy UCITS ETF / ISIN IE00B1XNHC34  Alternatives     55.0000    £    800.00    £    742.50      6.11%
+28/04/26    Lyxor Core Global Inflation-Linked / ISIN LU1650491282     Fixed Interest  312.5000    £  1,950.00    £  2,031.25     16.71%
+28/04/26    Cash                                                        Cash            1.0000      £    185.43    £    185.43      1.53%
+
+Portfolio Summary
+-----------------
+Total Book Cost:    £ 10,735.43
+Total Market Value: £ 12,147.49
+Overall P&L:        £  1,412.06  (+13.15%)

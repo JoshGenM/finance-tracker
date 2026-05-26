@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash scripts/clickup.sh \"Test message from trading bot\")",
+      "Skill(update-config)",
+      "Skill(update-config:*)",
+      "Bash(pip install *)"
+    ]
+  }
+}
