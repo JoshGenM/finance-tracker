@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #141820;
+  --surface2: #1a2030;
+  --border: #1e2533;
+  --border2: #242d3d;
+  --accent: #00d4aa;
+  --accent-dim: #00a882;
+  --accent-glow: rgba(0,212,170,0.12);
+  --text: #e2e8f0;
+  --muted: #8892a4;
+  --green: #22c55e;
+  --red: #ef4444;
+  --gold: #f59e0b;
+  --blue: #3b82f6;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --nav-h: 60px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.5}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── NAV ── */
+.nav{position:sticky;top:0;height:var(--nav-h);background:rgba(13,15,20,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 2rem;gap:1rem;z-index:1000}
+.nav-brand{font-size:1rem;font-weight:700;color:var(--accent);letter-spacing:0.04em;text-decoration:none;margin-right:auto}
+.nav-back{font-size:0.85rem;color:var(--muted);text-decoration:none;padding:0.4rem 0.9rem;border:1px solid var(--border);border-radius:6px;transition:color 0.15s,border-color 0.15s}
+.nav-back:hover{color:var(--text);border-color:var(--accent)}
+
+/* ── MAIN ── */
+.main{padding:2rem;max-width:1320px;margin:0 auto}
+
+/* ── SECTION HEADER ── */
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem}
+.section-title{font-size:1.1rem;font-weight:700;color:var(--text)}
+.section-sep{border:none;border-top:1px solid var(--border);margin:2rem 0}
+
+/* ── BUTTONS ── */
+.btn{padding:7px 14px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;line-height:1.3;white-space:nowrap;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--accent);color:#0d0f14}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.25)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:5px}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+.card+.card{margin-top:1rem}
+
+/* ── GRID LAYOUTS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.teal::before{background:var(--accent)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.blue::before{background:var(--blue)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:0.5rem;font-weight:500}
+.stat-value{font-size:1.7rem;font-weight:700;line-height:1;margin-bottom:0.3rem}
+.stat-sub{font-size:12px;color:var(--muted)}
+
+/* ── FORM ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.875rem}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.span2{grid-column:span 2}
+.fg.span3{grid-column:span 3}
+.fg label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.fg input,.fg select,.fg textarea{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:13px;outline:none;transition:border-color 0.15s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.fg input::placeholder{color:var(--muted)}
+.fg select option{background:var(--surface2)}
+.fg small{font-size:10px;color:var(--muted)}
+.input-row{display:flex;gap:0.5rem;align-items:flex-end}
+.input-row .fg{flex:1}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:500;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.75rem;width:100%;max-width:560px;margin:auto;box-shadow:var(--shadow)}
+.modal-wide{max-width:680px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.modal-head h2{font-size:1.1rem;font-weight:700}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1;padding:0;transition:color 0.15s}
+.modal-close:hover{color:var(--text)}
+
+/* ── CAR CARDS ── */
+.car-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;margin-bottom:1.5rem}
+.car-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;cursor:pointer;transition:border-color 0.2s,box-shadow 0.2s}
+.car-card:hover,.car-card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 4px 20px var(--accent-glow)}
+.car-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem}
+.car-name{font-size:1rem;font-weight:700;color:var(--text)}
+.car-year{font-size:12px;color:var(--muted);background:var(--surface2);padding:2px 8px;border-radius:20px;border:1px solid var(--border)}
+.car-specs{display:flex;gap:1rem;flex-wrap:wrap}
+.car-spec{display:flex;flex-direction:column;gap:2px}
+.car-spec-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+.car-spec-value{font-size:13px;font-weight:600;color:var(--text)}
+.car-active-badge{font-size:10px;background:var(--accent-glow);color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:2px 8px;margin-left:8px}
+.car-card-actions{display:flex;gap:6px;margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--border)}
+.no-cars{text-align:center;padding:3rem 2rem;color:var(--muted);background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius)}
+.no-cars h3{font-size:1rem;margin-bottom:0.5rem;color:var(--text)}
+
+/* ── TRIP TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+thead th{padding:9px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;font-weight:600;background:var(--surface2)}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s}
+tbody tr:hover{background:var(--surface2)}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
+.tfoot-row td{padding:10px 14px;font-size:13px;font-weight:600;background:var(--surface2);border-top:1px solid var(--border)}
+.empty-row td{text-align:center;padding:3rem;color:var(--muted)}
+
+/* ── TRIP FORM ── */
+.trip-mode-tabs{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:3px;margin-bottom:1.25rem}
+.trip-tab{padding:5px 16px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all 0.15s}
+.trip-tab.active{background:var(--accent);color:#0d0f14}
+
+/* ── ROUTE FINDER ── */
+.route-row{display:flex;flex-direction:column;gap:0.5rem}
+.route-input-wrap{display:flex;gap:0.5rem;align-items:center}
+.route-input-wrap input{flex:1;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:13px;outline:none;transition:border-color 0.15s}
+.route-input-wrap input:focus{border-color:var(--accent)}
+.route-divider{display:flex;align-items:center;gap:0.5rem;color:var(--muted);font-size:12px;padding:0 2px}
+.route-divider::before,.route-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.route-result{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.route-result-km{font-weight:700;color:var(--accent);font-size:1.1rem}
+.route-result-meta{font-size:11px;color:var(--muted)}
+
+/* ── CHART ── */
+.chart-wrap{height:260px;position:relative}
+
+/* ── BADGE ── */
+.badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-petrol{background:rgba(245,158,11,0.15);color:var(--gold)}
+.badge-diesel{background:rgba(59,130,246,0.15);color:var(--blue)}
+.badge-hybrid{background:rgba(34,197,94,0.15);color:var(--green)}
+.badge-electric{background:rgba(0,212,170,0.15);color:var(--accent)}
+
+/* ── NOTIF ── */
+.notif{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 16px;font-size:13px;z-index:2000;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:320px;box-shadow:var(--shadow)}
+.notif.show{transform:translateY(0);opacity:1}
+.notif.ok{border-color:var(--green)}
+.notif.err{border-color:var(--red)}
+
+/* ── TABS ── */
+.page-tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:1.5rem;width:fit-content}
+.page-tab{padding:6px 20px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all 0.15s}
+.page-tab.active{background:var(--accent);color:#0d0f14}
+
+/* ── POSITIVE / NEGATIVE ── */
+.pos{color:var(--green)!important}
+.neg{color:var(--red)!important}
+.muted{color:var(--muted)!important}
+
+/* ── FUEL CALC ── */
+.calc-result{background:var(--surface2);border:1px solid var(--accent);border-radius:var(--radius);padding:1.25rem;margin-top:1rem}
+.calc-result-row{display:flex;justify-content:space-between;align-items:center;padding:0.3rem 0;font-size:13px}
+.calc-result-row+.calc-result-row{border-top:1px solid var(--border)}
+.calc-result-row.total{font-weight:700;font-size:1rem;padding-top:0.75rem;margin-top:0.25rem}
+.calc-result-label{color:var(--muted)}
+.calc-result-value{font-weight:600;color:var(--text)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .main{padding:1rem}
+  .stat-grid,.grid-2,.grid-3,.grid-4,.form-grid{grid-template-columns:1fr}
+  .fg.span2,.fg.span3{grid-column:span 1}
+  .nav{padding:0 1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-brand" href="#">Car Tracker</a>
+  <a class="nav-back" href="../index.html">&#8592; Home</a>
+</nav>
+
+<div class="main">
+
+  <!-- PAGE TABS -->
+  <div class="page-tabs">
+    <button class="page-tab active" onclick="showPage('garage')">Garage</button>
+    <button class="page-tab" onclick="showPage('trips')">Trip Log</button>
+    <button class="page-tab" onclick="showPage('costs')">Running Costs</button>
+    <button class="page-tab" onclick="showPage('calculator')">Fuel Calculator</button>
+  </div>
+
+  <!-- ══════════ GARAGE PAGE ══════════ -->
+  <div id="page-garage">
+    <div class="section-hd">
+      <span class="section-title">My Vehicles</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="exportCars()">Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openCarModal()">+ Add Vehicle</button>
+      </div>
+    </div>
+    <div class="car-cards" id="carCards">
+      <!-- rendered by JS -->
+    </div>
+
+    <!-- Summary stats (shown when a car is active) -->
+    <div id="carSummary" style="display:none">
+      <hr class="section-sep" style="margin-top:0">
+      <div class="section-hd">
+        <span class="section-title" id="summaryCarName">Vehicle Summary</span>
+      </div>
+      <div class="stat-grid" id="summaryStats"></div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <span style="font-size:0.95rem;font-weight:600">Monthly Fuel Spend</span>
+        </div>
+        <div class="chart-wrap"><canvas id="monthChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TRIPS PAGE ══════════ -->
+  <div id="page-trips" style="display:none">
+    <div class="section-hd">
+      <span class="section-title">Trip Log</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="exportTrips()">Export CSV</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer">Import CSV<input type="file" accept=".csv" style="display:none" onchange="importTrips(this.files[0]);this.value=''"></label>
+        <button class="btn btn-primary btn-sm" onclick="openTripModal()">+ Log Trip</button>
+      </div>
+    </div>
+
+    <!-- no car selected warning -->
+    <div id="tripNoCarWarn" class="no-cars" style="display:none">
+      <h3>No active vehicle</h3>
+      <p>Go to the Garage tab and click a car card to select it, then log trips against it.</p>
+    </div>
+
+    <div id="tripTableWrap">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Miles</th>
+                <th>Fuel Used</th>
+                <th>Fuel Cost</th>
+                <th>Route</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tripBody"></tbody>
+            <tfoot id="tripFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ COSTS PAGE ══════════ -->
+  <div id="page-costs" style="display:none">
+    <div class="section-hd">
+      <span class="section-title">Running Costs</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="exportCosts()">Export CSV</button>
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer">Import CSV<input type="file" accept=".csv" style="display:none" onchange="importCosts(this.files[0]);this.value=''"></label>
+        <button class="btn btn-primary btn-sm" onclick="openCostModal()">+ Add Cost</button>
+      </div>
+    </div>
+    <div id="costsNoCarWarn" class="no-cars" style="display:none">
+      <h3>No active vehicle</h3>
+      <p>Select a vehicle from the Garage tab first.</p>
+    </div>
+    <div id="costsContent">
+      <div class="stat-grid" id="costStats"></div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="costBody"></tbody>
+            <tfoot id="costFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ CALCULATOR PAGE ══════════ -->
+  <div id="page-calculator" style="display:none">
+    <div class="section-hd">
+      <span class="section-title">Fuel & Journey Calculator</span>
+    </div>
+    <div class="grid-2" style="gap:1.5rem;align-items:start">
+
+      <!-- inputs -->
+      <div class="card">
+        <p style="font-size:0.9rem;font-weight:600;margin-bottom:1rem;color:var(--muted)">Vehicle Parameters</p>
+        <div class="form-grid">
+          <div class="fg">
+            <label>MPG (your real-world)</label>
+            <input type="number" id="calc_mpg" placeholder="e.g. 45" min="1" step="0.5" oninput="calcFuel()">
+          </div>
+          <div class="fg">
+            <label>Fuel Price (£/litre)</label>
+            <input type="number" id="calc_fuel_price" placeholder="e.g. 1.52" min="0.1" step="0.01" oninput="calcFuel()">
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:1.25rem 0">
+        <p style="font-size:0.9rem;font-weight:600;margin-bottom:1rem;color:var(--muted)">Journey Distance</p>
+
+        <div class="trip-mode-tabs">
+          <button class="trip-tab active" id="calc-tab-miles" onclick="calcModeSwitch('miles')">Enter Miles</button>
+          <button class="trip-tab" id="calc-tab-route" onclick="calcModeSwitch('route')">Route Lookup</button>
+        </div>
+
+        <div id="calc-miles-input">
+          <div class="fg">
+            <label>Distance (miles)</label>
+            <input type="number" id="calc_miles" placeholder="e.g. 150" min="0" step="1" oninput="calcFuel()">
+          </div>
+        </div>
+
+        <div id="calc-route-input" style="display:none">
+          <div class="route-row">
+            <div class="route-input-wrap">
+              <span style="font-size:11px;color:var(--accent);font-weight:700;min-width:32px">FROM</span>
+              <input type="text" id="calc_from" placeholder="Start address or postcode" oninput="calcRouteDebounce()">
+            </div>
+            <div class="route-divider">route</div>
+            <div class="route-input-wrap">
+              <span style="font-size:11px;color:var(--muted);font-weight:700;min-width:32px">TO</span>
+              <input type="text" id="calc_to" placeholder="End address or postcode" oninput="calcRouteDebounce()">
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="lookupCalcRoute()" style="margin-top:0.5rem">Get Distance</button>
+          </div>
+          <div id="calc_route_result" style="display:none;margin-top:0.75rem">
+            <div class="route-result">
+              <div>
+                <div class="route-result-km" id="calc_route_dist">—</div>
+                <div class="route-result-meta" id="calc_route_meta">—</div>
+              </div>
+              <button class="btn btn-xs btn-secondary" onclick="useCalcRouteDistance()">Use this distance</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- result -->
+      <div class="card">
+        <p style="font-size:0.9rem;font-weight:600;margin-bottom:1rem;color:var(--muted)">Calculation Results</p>
+        <div id="calcResultWrap" style="opacity:0.35">
+          <div class="calc-result">
+            <div class="calc-result-row">
+              <span class="calc-result-label">Distance</span>
+              <span class="calc-result-value" id="cr_miles">— miles</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">Fuel efficiency</span>
+              <span class="calc-result-value" id="cr_mpg">— MPG</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">Fuel used</span>
+              <span class="calc-result-value" id="cr_litres">— litres</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">Fuel price</span>
+              <span class="calc-result-value" id="cr_price">£—/litre</span>
+            </div>
+            <div class="calc-result-row total">
+              <span class="calc-result-label">Estimated fuel cost</span>
+              <span class="calc-result-value" style="color:var(--accent);font-size:1.4rem" id="cr_total">£—</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">Cost per mile</span>
+              <span class="calc-result-value" id="cr_cpm">—p/mile</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem">
+            <p style="font-size:11px;color:var(--muted);margin-bottom:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Scale it out</p>
+            <div class="calc-result" style="border-color:var(--border)">
+              <div class="calc-result-row">
+                <span class="calc-result-label">Weekly (5 days)</span>
+                <span class="calc-result-value" id="cr_weekly">£—</span>
+              </div>
+              <div class="calc-result-row">
+                <span class="calc-result-label">Monthly (21 days)</span>
+                <span class="calc-result-value" id="cr_monthly">£—</span>
+              </div>
+              <div class="calc-result-row">
+                <span class="calc-result-label">Annual (252 days)</span>
+                <span class="calc-result-value" id="cr_annual">£—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="calcHint" style="text-align:center;padding:2rem;color:var(--muted);font-size:13px">
+          Enter MPG, fuel price, and distance to see costs.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ══════════ VEHICLE MODAL ══════════ -->
+<div class="modal-overlay" id="carModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="carModalTitle">Add Vehicle</h2>
+      <button class="modal-close" onclick="closeModal('carModal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="fg">
+        <label>Make *</label>
+        <input type="text" id="v_make" placeholder="e.g. Skoda">
+      </div>
+      <div class="fg">
+        <label>Model *</label>
+        <input type="text" id="v_model" placeholder="e.g. Octavia">
+      </div>
+      <div class="fg">
+        <label>Year</label>
+        <input type="number" id="v_year" placeholder="e.g. 2021" min="1900" max="2030">
+      </div>
+      <div class="fg">
+        <label>Fuel Type</label>
+        <select id="v_fuel">
+          <option value="petrol">Petrol</option>
+          <option value="diesel">Diesel</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="electric">Electric</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>MPG (real-world)</label>
+        <input type="number" id="v_mpg" placeholder="e.g. 45" min="1" step="0.5">
+      </div>
+      <div class="fg">
+        <label>Fuel Price (£/litre)</label>
+        <input type="number" id="v_fuel_price" placeholder="e.g. 1.52" min="0.1" step="0.01">
+      </div>
+      <div class="fg">
+        <label>Current Mileage</label>
+        <input type="number" id="v_mileage" placeholder="e.g. 34000" min="0">
+      </div>
+      <div class="fg">
+        <label>Purchase Price (£)</label>
+        <input type="number" id="v_purchase_price" placeholder="e.g. 18000" min="0">
+      </div>
+      <div class="fg span2">
+        <label>Registration / Notes</label>
+        <input type="text" id="v_reg" placeholder="e.g. AB21 XYZ">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('carModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCar()">Save Vehicle</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TRIP MODAL ══════════ -->
+<div class="modal-overlay" id="tripModal">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h2>Log Trip</h2>
+      <button class="modal-close" onclick="closeModal('tripModal')">×</button>
+    </div>
+
+    <div class="trip-mode-tabs">
+      <button class="trip-tab active" id="trip-tab-miles" onclick="tripModeSwitch('miles')">Enter Miles</button>
+      <button class="trip-tab" id="trip-tab-route" onclick="tripModeSwitch('route')">Route Lookup</button>
+    </div>
+
+    <!-- miles entry -->
+    <div id="trip-miles-section">
+      <div class="form-grid">
+        <div class="fg">
+          <label>Date</label>
+          <input type="date" id="t_date">
+        </div>
+        <div class="fg">
+          <label>Miles Driven *</label>
+          <input type="number" id="t_miles" placeholder="e.g. 85" min="0" step="0.1" oninput="autoCalcTrip()">
+        </div>
+      </div>
+    </div>
+
+    <!-- route entry -->
+    <div id="trip-route-section" style="display:none">
+      <div class="form-grid" style="margin-bottom:1rem">
+        <div class="fg">
+          <label>Date</label>
+          <input type="date" id="t_date_r">
+        </div>
+      </div>
+      <div class="route-row">
+        <div class="route-input-wrap">
+          <span style="font-size:11px;color:var(--accent);font-weight:700;min-width:32px">FROM</span>
+          <input type="text" id="t_from" placeholder="Start address or postcode">
+        </div>
+        <div class="route-divider">route</div>
+        <div class="route-input-wrap">
+          <span style="font-size:11px;color:var(--muted);font-weight:700;min-width:32px">TO</span>
+          <input type="text" id="t_to" placeholder="End address or postcode">
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="lookupTripRoute()" style="margin-top:0.5rem">
+          Get Distance
+        </button>
+      </div>
+      <div id="trip_route_result" style="display:none;margin-top:0.75rem">
+        <div class="route-result">
+          <div>
+            <div class="route-result-km" id="trip_route_dist">—</div>
+            <div class="route-result-meta" id="trip_route_meta">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0">
+
+    <div class="form-grid">
+      <div class="fg">
+        <label>Description</label>
+        <input type="text" id="t_desc" placeholder="e.g. Commute to work">
+      </div>
+      <div class="fg">
+        <label>Fuel Price Override (£/litre) <small>blank = car default</small></label>
+        <input type="number" id="t_fuel_price" placeholder="Leave blank for car default" min="0" step="0.01" oninput="autoCalcTrip()">
+      </div>
+      <div class="fg">
+        <label>MPG Override <small>blank = car default</small></label>
+        <input type="number" id="t_mpg" placeholder="Leave blank for car default" min="1" step="0.5" oninput="autoCalcTrip()">
+      </div>
+    </div>
+
+    <div id="tripAutoCalc" style="display:none;margin-top:1rem">
+      <div class="calc-result">
+        <div class="calc-result-row">
+          <span class="calc-result-label">Fuel used</span>
+          <span class="calc-result-value" id="tac_litres">—</span>
+        </div>
+        <div class="calc-result-row total">
+          <span class="calc-result-label">Estimated fuel cost</span>
+          <span class="calc-result-value" style="color:var(--accent)" id="tac_cost">£—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('tripModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTrip()">Save Trip</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ COST MODAL ══════════ -->
+<div class="modal-overlay" id="costModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="costModalTitle">Add Running Cost</h2>
+      <button class="modal-close" onclick="closeModal('costModal')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="fg">
+        <label>Date</label>
+        <input type="date" id="c_date">
+      </div>
+      <div class="fg">
+        <label>Category</label>
+        <select id="c_category">
+          <option>Insurance</option>
+          <option>Road Tax</option>
+          <option>MOT</option>
+          <option>Service</option>
+          <option>Tyres</option>
+          <option>Repairs</option>
+          <option>Parking</option>
+          <option>Congestion / Tolls</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="fg span2">
+        <label>Description</label>
+        <input type="text" id="c_desc" placeholder="e.g. Annual comprehensive insurance renewal">
+      </div>
+      <div class="fg">
+        <label>Amount (£) *</label>
+        <input type="number" id="c_amount" placeholder="0.00" min="0" step="0.01">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" onclick="closeModal('costModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCost()">Save Cost</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIF -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────
+let S = { cars: [], trips: [], costs: [] };
+let activeCar = null;
+let editCarId = null;
+let editCostId = null;
+let monthChart = null;
+let calcRouteTimer = null;
+let tripRouteDistMiles = 0;
+let calcRouteDistMiles = 0;
+
+// ── STORAGE ───────────────────────────────────────────────────────
+function save() { try { localStorage.setItem('ct_state', JSON.stringify(S)); } catch(e){} }
+function load() {
+  try {
+    const raw = localStorage.getItem('ct_state');
+    if (raw) { const d = JSON.parse(raw); S = {...S,...d}; }
+    const lastCar = localStorage.getItem('ct_active_car');
+    if (lastCar) activeCar = lastCar;
+  } catch(e) {}
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function fmt(n, dp=2) { if (n==null||isNaN(n)) return '—'; return Number(n).toLocaleString('en-GB',{minimumFractionDigits:dp,maximumFractionDigits:dp}); }
+function fmtMiles(n) { return fmt(n,1) + ' mi'; }
+function today() { return new Date().toISOString().slice(0,10); }
+function mpgToLper100km(mpg) { return 282.48 / mpg; }
+function milesToLitres(miles, mpg) { return (miles / mpg) * 4.54609; }
+function carById(id) { return S.cars.find(c=>c.id===id); }
+function activeCarObj() { return carById(activeCar); }
+
+// ── NOTIFICATION ──────────────────────────────────────────────────
+function notify(msg, type='ok') {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = 'notif show ' + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── PAGES ─────────────────────────────────────────────────────────
+function showPage(name) {
+  ['garage','trips','costs','calculator'].forEach(p=>{
+    document.getElementById('page-'+p).style.display = p===name ? '' : 'none';
+  });
+  document.querySelectorAll('.page-tab').forEach((t,i)=>{
+    const pages = ['garage','trips','costs','calculator'];
+    t.classList.toggle('active', pages[i]===name);
+  });
+  if (name==='trips') renderTrips();
+  if (name==='costs') renderCosts();
+}
+
+// ── CAR MODAL ─────────────────────────────────────────────────────
+function openCarModal(id) {
+  editCarId = id || null;
+  document.getElementById('carModalTitle').textContent = id ? 'Edit Vehicle' : 'Add Vehicle';
+  const fields = {v_make:'',v_model:'',v_year:'',v_fuel:'petrol',v_mpg:'',v_fuel_price:'',v_mileage:'',v_purchase_price:'',v_reg:''};
+  if (id) {
+    const c = carById(id);
+    if (c) {
+      Object.keys(fields).forEach(k=>{
+        const field = k.replace('v_','');
+        fields[k] = c[field]||'';
+      });
+    }
+  }
+  Object.keys(fields).forEach(k=>{
+    const el = document.getElementById(k);
+    if (el) el.value = fields[k];
+  });
+  openModal('carModal');
+}
+
+function saveCar() {
+  const make = document.getElementById('v_make').value.trim();
+  const model = document.getElementById('v_model').value.trim();
+  if (!make || !model) { notify('Make and model are required', 'err'); return; }
+
+  const car = {
+    id: editCarId || uid(),
+    make, model,
+    year: document.getElementById('v_year').value || '',
+    fuel: document.getElementById('v_fuel').value,
+    mpg: parseFloat(document.getElementById('v_mpg').value) || 0,
+    fuel_price: parseFloat(document.getElementById('v_fuel_price').value) || 0,
+    mileage: parseFloat(document.getElementById('v_mileage').value) || 0,
+    purchase_price: parseFloat(document.getElementById('v_purchase_price').value) || 0,
+    reg: document.getElementById('v_reg').value.trim()
+  };
+
+  if (editCarId) {
+    const idx = S.cars.findIndex(c=>c.id===editCarId);
+    if (idx>-1) S.cars[idx] = car;
+  } else {
+    S.cars.push(car);
+    if (!activeCar) { activeCar = car.id; localStorage.setItem('ct_active_car', activeCar); }
+  }
+
+  save();
+  closeModal('carModal');
+  renderGarage();
+  notify(editCarId ? 'Vehicle updated' : 'Vehicle added', 'ok');
+}
+
+function deleteCar(id) {
+  if (!confirm('Delete this vehicle and all its trips/costs?')) return;
+  S.cars = S.cars.filter(c=>c.id!==id);
+  S.trips = S.trips.filter(t=>t.carId!==id);
+  S.costs = S.costs.filter(c=>c.carId!==id);
+  if (activeCar===id) {
+    activeCar = S.cars.length ? S.cars[0].id : null;
+    localStorage.setItem('ct_active_car', activeCar||'');
+  }
+  save();
+  renderGarage();
+  notify('Vehicle deleted');
+}
+
+function selectCar(id) {
+  activeCar = id;
+  localStorage.setItem('ct_active_car', id);
+  renderGarage();
+}
+
+// ── RENDER GARAGE ─────────────────────────────────────────────────
+function renderGarage() {
+  const container = document.getElementById('carCards');
+  const summary = document.getElementById('carSummary');
+
+  if (!S.cars.length) {
+    container.innerHTML = `<div class="no-cars" style="grid-column:1/-1">
+      <h3>No vehicles yet</h3>
+      <p>Add your first vehicle to start tracking fuel costs and trips.</p>
+    </div>`;
+    summary.style.display = 'none';
+    return;
+  }
+
+  container.innerHTML = S.cars.map(c=>{
+    const isActive = c.id === activeCar;
+    const trips = S.trips.filter(t=>t.carId===c.id);
+    const totalMiles = trips.reduce((s,t)=>s+(t.miles||0),0);
+    const fuelLabel = c.fuel ? c.fuel.charAt(0).toUpperCase()+c.fuel.slice(1) : '';
+    return `<div class="car-card ${isActive?'active':''}" onclick="selectCar('${c.id}')">
+      <div class="car-card-top">
+        <div>
+          <span class="car-name">${c.make} ${c.model}</span>
+          ${isActive?`<span class="car-active-badge">Active</span>`:''}
+        </div>
+        ${c.year?`<span class="car-year">${c.year}</span>`:''}
+      </div>
+      <div class="car-specs">
+        ${c.fuel?`<div class="car-spec"><span class="car-spec-label">Fuel</span><span class="badge badge-${c.fuel}">${fuelLabel}</span></div>`:''}
+        ${c.mpg?`<div class="car-spec"><span class="car-spec-label">MPG</span><span class="car-spec-value">${c.mpg}</span></div>`:''}
+        ${c.fuel_price?`<div class="car-spec"><span class="car-spec-label">£/litre</span><span class="car-spec-value">${c.fuel_price}</span></div>`:''}
+        ${c.mileage?`<div class="car-spec"><span class="car-spec-label">Mileage</span><span class="car-spec-value">${fmt(c.mileage,0)}</span></div>`:''}
+        ${totalMiles?`<div class="car-spec"><span class="car-spec-label">Logged mi</span><span class="car-spec-value">${fmt(totalMiles,0)}</span></div>`:''}
+        ${c.reg?`<div class="car-spec"><span class="car-spec-label">Reg</span><span class="car-spec-value">${c.reg}</span></div>`:''}
+      </div>
+      <div class="car-card-actions">
+        <button class="btn btn-secondary btn-xs" onclick="event.stopPropagation();openCarModal('${c.id}')">Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteCar('${c.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  if (activeCar) {
+    summary.style.display = '';
+    const car = activeCarObj();
+    if (car) document.getElementById('summaryCarName').textContent = `${car.make} ${car.model} — Overview`;
+    renderSummaryStats();
+    renderMonthChart();
+  } else {
+    summary.style.display = 'none';
+  }
+}
+
+function renderSummaryStats() {
+  const car = activeCarObj();
+  if (!car) return;
+  const trips = S.trips.filter(t=>t.carId===activeCar);
+  const costs = S.costs.filter(c=>c.carId===activeCar);
+  const totalMiles = trips.reduce((s,t)=>s+(t.miles||0),0);
+  const totalFuelCost = trips.reduce((s,t)=>s+(t.fuelCost||0),0);
+  const totalOtherCosts = costs.reduce((s,c)=>s+(c.amount||0),0);
+  const totalCost = totalFuelCost + totalOtherCosts;
+  const cpm = totalMiles>0 ? (totalCost/totalMiles)*100 : 0;
+
+  document.getElementById('summaryStats').innerHTML = `
+    <div class="stat-card teal">
+      <div class="stat-label">Total Miles Logged</div>
+      <div class="stat-value">${fmt(totalMiles,0)}</div>
+      <div class="stat-sub">${trips.length} trip${trips.length!==1?'s':''}</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Fuel Spend</div>
+      <div class="stat-value">£${fmt(totalFuelCost)}</div>
+      <div class="stat-sub">from logged trips</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Other Running Costs</div>
+      <div class="stat-value">£${fmt(totalOtherCosts)}</div>
+      <div class="stat-sub">${costs.length} entr${costs.length!==1?'ies':'y'}</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Total Cost / Mile</div>
+      <div class="stat-value">${totalMiles>0?fmt(cpm,1)+'p':'—'}</div>
+      <div class="stat-sub">all costs combined</div>
+    </div>`;
+}
+
+function renderMonthChart() {
+  const ctx = document.getElementById('monthChart').getContext('2d');
+  if (monthChart) { monthChart.destroy(); monthChart=null; }
+
+  const trips = S.trips.filter(t=>t.carId===activeCar&&t.fuelCost);
+  const byMonth = {};
+  trips.forEach(t=>{
+    const m = (t.date||'').slice(0,7);
+    if (!m) return;
+    byMonth[m] = (byMonth[m]||0) + (t.fuelCost||0);
+  });
+
+  const labels = Object.keys(byMonth).sort();
+  const data = labels.map(l=>byMonth[l]);
+
+  if (!labels.length) {
+    document.getElementById('monthChart').parentElement.innerHTML =
+      '<p style="text-align:center;padding:4rem;color:var(--muted);font-size:13px">Log trips with fuel cost to see monthly spend chart.</p>';
+    return;
+  }
+
+  monthChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.map(l=>{ const [y,m]=l.split('-'); return new Date(+y,+m-1).toLocaleString('en-GB',{month:'short',year:'2-digit'}); }),
+      datasets: [{ label:'Fuel Spend', data, backgroundColor:'rgba(0,212,170,0.6)', borderColor:'#00d4aa', borderWidth:1, borderRadius:6 }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#141820', borderColor:'#1e2533', borderWidth:1, titleColor:'#e2e8f0', bodyColor:'#8892a4',
+        callbacks:{ label: c=>`£${c.parsed.y.toFixed(2)}` } }},
+      scales:{
+        x:{ grid:{color:'rgba(30,37,51,0.8)'}, ticks:{color:'#8892a4',font:{size:11}} },
+        y:{ grid:{color:'rgba(30,37,51,0.8)'}, ticks:{color:'#8892a4',font:{size:11}, callback:v=>'£'+v.toFixed(0)} }
+      }
+    }
+  });
+}
+
+// ── TRIPS ─────────────────────────────────────────────────────────
+function openTripModal() {
+  if (!activeCar) { notify('Select a vehicle first', 'err'); return; }
+  document.getElementById('t_date').value = today();
+  document.getElementById('t_date_r').value = today();
+  ['t_miles','t_desc','t_fuel_price','t_mpg','t_from','t_to'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  tripModeSwitch('miles');
+  document.getElementById('tripAutoCalc').style.display='none';
+  document.getElementById('trip_route_result').style.display='none';
+  tripRouteDistMiles = 0;
+  openModal('tripModal');
+}
+
+function tripModeSwitch(mode) {
+  document.getElementById('trip-tab-miles').classList.toggle('active', mode==='miles');
+  document.getElementById('trip-tab-route').classList.toggle('active', mode==='route');
+  document.getElementById('trip-miles-section').style.display = mode==='miles'?'':'none';
+  document.getElementById('trip-route-section').style.display = mode==='route'?'':'none';
+}
+
+async function lookupTripRoute() {
+  const from = document.getElementById('t_from').value.trim();
+  const to = document.getElementById('t_to').value.trim();
+  if (!from || !to) { notify('Enter start and end addresses', 'err'); return; }
+  notify('Looking up route…');
+  try {
+    const [fromCoord, toCoord] = await Promise.all([geocode(from), geocode(to)]);
+    if (!fromCoord || !toCoord) { notify('Could not find one or both addresses', 'err'); return; }
+    const dist = await getRouteDist(fromCoord, toCoord);
+    if (!dist) { notify('Could not calculate route distance', 'err'); return; }
+    tripRouteDistMiles = dist.miles;
+    document.getElementById('trip_route_result').style.display='';
+    document.getElementById('trip_route_dist').textContent = fmt(dist.miles,1)+' miles';
+    document.getElementById('trip_route_meta').textContent = fmt(dist.km,1)+' km · est. '+dist.duration;
+    document.getElementById('t_miles').value = fmt(dist.miles,1);
+    autoCalcTrip();
+    notify('Route found');
+  } catch(e) { notify('Route lookup failed', 'err'); }
+}
+
+function autoCalcTrip() {
+  const car = activeCarObj();
+  const miles = parseFloat(document.getElementById('t_miles').value) || 0;
+  const mpg = parseFloat(document.getElementById('t_mpg').value) || (car&&car.mpg) || 0;
+  const fp = parseFloat(document.getElementById('t_fuel_price').value) || (car&&car.fuel_price) || 0;
+
+  if (miles>0 && mpg>0 && fp>0) {
+    const litres = milesToLitres(miles, mpg);
+    const cost = litres * fp;
+    document.getElementById('tripAutoCalc').style.display='';
+    document.getElementById('tac_litres').textContent = fmt(litres,2)+' litres';
+    document.getElementById('tac_cost').textContent = '£'+fmt(cost,2);
+  } else {
+    document.getElementById('tripAutoCalc').style.display='none';
+  }
+}
+
+function saveTrip() {
+  const car = activeCarObj();
+  if (!car) return;
+
+  const activeMode = document.getElementById('trip-tab-route').classList.contains('active') ? 'route' : 'miles';
+  const date = activeMode==='route' ? document.getElementById('t_date_r').value : document.getElementById('t_date').value;
+  const milesRaw = parseFloat(document.getElementById('t_miles').value);
+  const miles = isNaN(milesRaw) ? tripRouteDistMiles : milesRaw;
+
+  if (!miles || miles<=0) { notify('Enter a valid distance', 'err'); return; }
+
+  const mpg = parseFloat(document.getElementById('t_mpg').value) || car.mpg || 0;
+  const fp = parseFloat(document.getElementById('t_fuel_price').value) || car.fuel_price || 0;
+  const litres = mpg>0 ? milesToLitres(miles, mpg) : 0;
+  const fuelCost = fp>0 ? litres*fp : 0;
+
+  const from = document.getElementById('t_from').value.trim();
+  const to = document.getElementById('t_to').value.trim();
+
+  S.trips.push({
+    id: uid(),
+    carId: activeCar,
+    date: date || today(),
+    desc: document.getElementById('t_desc').value.trim(),
+    miles,
+    mpgUsed: mpg||null,
+    fuelPriceUsed: fp||null,
+    litres: litres||null,
+    fuelCost: fuelCost||null,
+    from: from||null,
+    to: to||null
+  });
+
+  save();
+  closeModal('tripModal');
+  renderTrips();
+  renderGarage();
+  notify('Trip logged');
+}
+
+function deleteTrip(id) {
+  S.trips = S.trips.filter(t=>t.id!==id);
+  save();
+  renderTrips();
+  renderGarage();
+  notify('Trip deleted');
+}
+
+function renderTrips() {
+  const warn = document.getElementById('tripNoCarWarn');
+  const wrap = document.getElementById('tripTableWrap');
+
+  if (!activeCar) {
+    warn.style.display=''; wrap.style.display='none'; return;
+  }
+  warn.style.display='none'; wrap.style.display='';
+
+  const trips = S.trips.filter(t=>t.carId===activeCar).sort((a,b)=>b.date.localeCompare(a.date));
+  const body = document.getElementById('tripBody');
+  const foot = document.getElementById('tripFoot');
+
+  if (!trips.length) {
+    body.innerHTML=`<tr class="empty-row"><td colspan="7" style="text-align:center;padding:3rem;color:var(--muted)">No trips logged yet for this vehicle.</td></tr>`;
+    foot.innerHTML=''; return;
+  }
+
+  body.innerHTML = trips.map(t=>`<tr>
+    <td style="color:var(--muted)">${t.date||'—'}</td>
+    <td style="font-weight:500">${t.desc||'—'}</td>
+    <td>${fmt(t.miles,1)} mi</td>
+    <td>${t.litres!=null?fmt(t.litres,2)+' L':'—'}</td>
+    <td style="color:var(--accent)">${t.fuelCost!=null?'£'+fmt(t.fuelCost,2):'—'}</td>
+    <td style="font-size:12px;color:var(--muted)">${t.from&&t.to?`${t.from} → ${t.to}`:'—'}</td>
+    <td><button class="btn btn-danger btn-xs" onclick="deleteTrip('${t.id}')">✕</button></td>
+  </tr>`).join('');
+
+  const totMiles = trips.reduce((s,t)=>s+(t.miles||0),0);
+  const totCost = trips.reduce((s,t)=>s+(t.fuelCost||0),0);
+  foot.innerHTML = `<tr class="tfoot-row">
+    <td colspan="2" style="color:var(--muted);font-size:12px">${trips.length} trips total</td>
+    <td>${fmt(totMiles,0)} mi</td>
+    <td></td>
+    <td style="color:var(--accent)">£${fmt(totCost,2)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+}
+
+// ── COSTS ─────────────────────────────────────────────────────────
+function openCostModal(id) {
+  if (!activeCar) { notify('Select a vehicle first', 'err'); return; }
+  editCostId = id || null;
+  document.getElementById('costModalTitle').textContent = id ? 'Edit Cost' : 'Add Running Cost';
+  const fields = {c_date:today(),c_category:'Insurance',c_desc:'',c_amount:''};
+  if (id) {
+    const c = S.costs.find(x=>x.id===id);
+    if (c) { fields.c_date=c.date||today(); fields.c_category=c.category; fields.c_desc=c.desc||''; fields.c_amount=c.amount||''; }
+  }
+  Object.keys(fields).forEach(k=>{ const el=document.getElementById(k); if(el) el.value=fields[k]; });
+  openModal('costModal');
+}
+
+function saveCost() {
+  const amount = parseFloat(document.getElementById('c_amount').value);
+  if (!amount||amount<=0) { notify('Enter a valid amount', 'err'); return; }
+
+  const entry = {
+    id: editCostId || uid(),
+    carId: activeCar,
+    date: document.getElementById('c_date').value || today(),
+    category: document.getElementById('c_category').value,
+    desc: document.getElementById('c_desc').value.trim(),
+    amount
+  };
+
+  if (editCostId) {
+    const idx = S.costs.findIndex(c=>c.id===editCostId);
+    if (idx>-1) S.costs[idx]=entry;
+  } else {
+    S.costs.push(entry);
+  }
+
+  save();
+  closeModal('costModal');
+  renderCosts();
+  renderGarage();
+  notify('Cost saved');
+}
+
+function deleteCost(id) {
+  S.costs = S.costs.filter(c=>c.id!==id);
+  save();
+  renderCosts();
+  renderGarage();
+  notify('Cost deleted');
+}
+
+const COST_CATS = ['Insurance','Road Tax','MOT','Service','Tyres','Repairs','Parking','Congestion / Tolls','Other'];
+const CAT_COLORS = { Insurance:'#3b82f6',  'Road Tax':'#a855f7', MOT:'#f59e0b', Service:'#22c55e',
+  Tyres:'#06b6d4', Repairs:'#ef4444', Parking:'#8892a4', 'Congestion / Tolls':'#f97316', Other:'#64748b' };
+
+function renderCosts() {
+  const warn = document.getElementById('costsNoCarWarn');
+  const content = document.getElementById('costsContent');
+
+  if (!activeCar) {
+    warn.style.display=''; content.style.display='none'; return;
+  }
+  warn.style.display='none'; content.style.display='';
+
+  const costs = S.costs.filter(c=>c.carId===activeCar).sort((a,b)=>b.date.localeCompare(a.date));
+  const total = costs.reduce((s,c)=>s+(c.amount||0),0);
+
+  const byCategory = {};
+  costs.forEach(c=>{ byCategory[c.category]=(byCategory[c.category]||0)+c.amount; });
+  const topCat = Object.entries(byCategory).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById('costStats').innerHTML = `
+    <div class="stat-card teal">
+      <div class="stat-label">Total Running Costs</div>
+      <div class="stat-value">£${fmt(total)}</div>
+      <div class="stat-sub">${costs.length} entr${costs.length!==1?'ies':'y'}</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Largest Category</div>
+      <div class="stat-value" style="font-size:1.1rem">${topCat?topCat[0]:'—'}</div>
+      <div class="stat-sub">${topCat?'£'+fmt(topCat[1]):''}</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Fuel Spend</div>
+      <div class="stat-value">£${fmt(S.trips.filter(t=>t.carId===activeCar).reduce((s,t)=>s+(t.fuelCost||0),0))}</div>
+      <div class="stat-sub">from logged trips</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Grand Total</div>
+      <div class="stat-value">£${fmt(total + S.trips.filter(t=>t.carId===activeCar).reduce((s,t)=>s+(t.fuelCost||0),0))}</div>
+      <div class="stat-sub">fuel + running</div>
+    </div>`;
+
+  const body = document.getElementById('costBody');
+  const foot = document.getElementById('costFoot');
+
+  if (!costs.length) {
+    body.innerHTML=`<tr class="empty-row"><td colspan="5" style="text-align:center;padding:3rem;color:var(--muted)">No running costs logged yet.</td></tr>`;
+    foot.innerHTML=''; return;
+  }
+
+  body.innerHTML = costs.map(c=>`<tr>
+    <td style="color:var(--muted)">${c.date||'—'}</td>
+    <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${CAT_COLORS[c.category]||'#64748b'};margin-right:6px"></span>${c.category}</td>
+    <td style="font-weight:500">${c.desc||'—'}</td>
+    <td style="font-weight:600;color:var(--text)">£${fmt(c.amount)}</td>
+    <td>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-secondary btn-xs" onclick="openCostModal('${c.id}')">Edit</button>
+        <button class="btn btn-danger btn-xs" onclick="deleteCost('${c.id}')">✕</button>
+      </div>
+    </td>
+  </tr>`).join('');
+
+  foot.innerHTML = `<tr class="tfoot-row">
+    <td colspan="3" style="color:var(--muted);font-size:12px">${costs.length} entries</td>
+    <td>£${fmt(total)}</td>
+    <td></td>
+  </tr>`;
+}
+
+// ── GEOCODING + ROUTING (free, no key) ───────────────────────────
+async function geocode(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`;
+  const res = await fetch(url, {headers:{'Accept-Language':'en','User-Agent':'CarTracker/1.0'}});
+  const data = await res.json();
+  if (!data.length) return null;
+  return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+}
+
+async function getRouteDist(from, to) {
+  const url = `https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=false`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!data.routes || !data.routes.length) return null;
+  const metres = data.routes[0].distance;
+  const secs = data.routes[0].duration;
+  const km = metres / 1000;
+  const miles = km * 0.621371;
+  const hrs = Math.floor(secs/3600);
+  const mins = Math.round((secs%3600)/60);
+  const duration = hrs>0 ? `${hrs}h ${mins}m` : `${mins}m`;
+  return { km, miles, duration };
+}
+
+// ── CALCULATOR ────────────────────────────────────────────────────
+function calcModeSwitch(mode) {
+  document.getElementById('calc-tab-miles').classList.toggle('active', mode==='miles');
+  document.getElementById('calc-tab-route').classList.toggle('active', mode==='route');
+  document.getElementById('calc-miles-input').style.display = mode==='miles'?'':'none';
+  document.getElementById('calc-route-input').style.display = mode==='route'?'':'none';
+  calcFuel();
+}
+
+function calcRouteDebounce() {
+  clearTimeout(calcRouteTimer);
+  calcRouteTimer = setTimeout(lookupCalcRoute, 1200);
+}
+
+async function lookupCalcRoute() {
+  const from = document.getElementById('calc_from').value.trim();
+  const to = document.getElementById('calc_to').value.trim();
+  if (!from || !to || from.length<3 || to.length<3) return;
+  try {
+    const [fromCoord, toCoord] = await Promise.all([geocode(from), geocode(to)]);
+    if (!fromCoord || !toCoord) return;
+    const dist = await getRouteDist(fromCoord, toCoord);
+    if (!dist) return;
+    calcRouteDistMiles = dist.miles;
+    document.getElementById('calc_route_result').style.display='';
+    document.getElementById('calc_route_dist').textContent = fmt(dist.miles,1)+' miles';
+    document.getElementById('calc_route_meta').textContent = fmt(dist.km,1)+' km · est. '+dist.duration;
+    calcFuel();
+  } catch(e) {}
+}
+
+function useCalcRouteDistance() {
+  document.getElementById('calc_miles').value = fmt(calcRouteDistMiles,1);
+  calcModeSwitch('miles');
+  calcFuel();
+}
+
+function calcFuel() {
+  const modeRoute = document.getElementById('calc-tab-route').classList.contains('active');
+  const miles = modeRoute ? calcRouteDistMiles : (parseFloat(document.getElementById('calc_miles').value)||0);
+  const mpg = parseFloat(document.getElementById('calc_mpg').value)||0;
+  const fp = parseFloat(document.getElementById('calc_fuel_price').value)||0;
+  const hint = document.getElementById('calcHint');
+  const wrap = document.getElementById('calcResultWrap');
+
+  if (!miles || !mpg || !fp) {
+    hint.style.display=''; wrap.style.opacity='0.35'; return;
+  }
+  hint.style.display='none'; wrap.style.opacity='1';
+
+  const litres = milesToLitres(miles, mpg);
+  const cost = litres * fp;
+  const cpm = cost/miles*100;
+
+  document.getElementById('cr_miles').textContent = fmt(miles,1)+' miles';
+  document.getElementById('cr_mpg').textContent = fmt(mpg,1)+' MPG';
+  document.getElementById('cr_litres').textContent = fmt(litres,2)+' litres';
+  document.getElementById('cr_price').textContent = '£'+fmt(fp,2)+'/litre';
+  document.getElementById('cr_total').textContent = '£'+fmt(cost,2);
+  document.getElementById('cr_cpm').textContent = fmt(cpm,1)+'p/mile';
+  document.getElementById('cr_weekly').textContent = '£'+fmt(cost*5,2);
+  document.getElementById('cr_monthly').textContent = '£'+fmt(cost*21,2);
+  document.getElementById('cr_annual').textContent = '£'+fmt(cost*252,2);
+}
+
+// ── PRE-FILL CALCULATOR FROM ACTIVE CAR ──────────────────────────
+function prefillCalcFromCar() {
+  const car = activeCarObj();
+  if (!car) return;
+  if (car.mpg) document.getElementById('calc_mpg').value = car.mpg;
+  if (car.fuel_price) document.getElementById('calc_fuel_price').value = car.fuel_price;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+// ── CSV EXPORT ────────────────────────────────────────────────────
+function downloadCSV(filename, rows) {
+  const csv = rows.map(r => r.map(v => {
+    const s = v == null ? '' : String(v);
+    return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g,'""') + '"' : s;
+  }).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportTrips() {
+  const rows = [['date','car','description','miles','mpg_used','fuel_price_used','litres','fuel_cost','from','to']];
+  S.trips.forEach(t => {
+    const c = carById(t.carId);
+    rows.push([t.date, c ? `${c.make} ${c.model}` : '', t.desc||'', t.miles||'', t.mpgUsed||'', t.fuelPriceUsed||'', t.litres||'', t.fuelCost||'', t.from||'', t.to||'']);
+  });
+  downloadCSV(`trips_${today()}.csv`, rows);
+}
+
+function exportCosts() {
+  const rows = [['date','car','category','description','amount']];
+  S.costs.forEach(c => {
+    const car = carById(c.carId);
+    rows.push([c.date, car ? `${car.make} ${car.model}` : '', c.category||'', c.desc||'', c.amount||'']);
+  });
+  downloadCSV(`costs_${today()}.csv`, rows);
+}
+
+function exportCars() {
+  const rows = [['make','model','year','fuel','mpg','fuel_price','mileage','purchase_price','reg']];
+  S.cars.forEach(c => rows.push([c.make||'',c.model||'',c.year||'',c.fuel||'',c.mpg||'',c.fuel_price||'',c.mileage||'',c.purchase_price||'',c.reg||'']));
+  downloadCSV(`cars_${today()}.csv`, rows);
+}
+
+// ── CSV IMPORT ────────────────────────────────────────────────────
+function parseCSV(text) {
+  return text.trim().split(/\r?\n/).map(line => {
+    const cells = []; let cur = '', inQ = false;
+    for (const ch of line) {
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { cells.push(cur.replace(/""/g,'"')); cur = ''; }
+      else { cur += ch; }
+    }
+    cells.push(cur.replace(/""/g,'"'));
+    return cells;
+  });
+}
+
+function importTrips(file) {
+  if (!file) return;
+  if (!activeCar) { notify('Select an active vehicle first', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const rows = parseCSV(e.target.result);
+      const h = rows[0].map(s => s.toLowerCase().trim());
+      const col = k => h.indexOf(k);
+      let n = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r[col('miles')] && !r[col('date')]) continue;
+        const miles = parseFloat(r[col('miles')]) || 0;
+        const mpg = parseFloat(r[col('mpg_used')]) || activeCarObj()?.mpg || 0;
+        const fp = parseFloat(r[col('fuel_price_used')]) || activeCarObj()?.fuel_price || 0;
+        const litres = mpg > 0 ? milesToLitres(miles, mpg) : null;
+        S.trips.push({ id:uid(), carId:activeCar, date:r[col('date')]||today(), desc:r[col('description')]||'', miles, mpgUsed:mpg||null, fuelPriceUsed:fp||null, litres, fuelCost:(litres&&fp)?litres*fp:null, from:r[col('from')]||'', to:r[col('to')]||'' });
+        n++;
+      }
+      save(); renderTrips(); notify(`Imported ${n} trip${n===1?'':'s'}`);
+    } catch { notify('Import failed — check CSV format', 'err'); }
+  };
+  reader.readAsText(file);
+}
+
+function importCosts(file) {
+  if (!file) return;
+  if (!activeCar) { notify('Select an active vehicle first', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const rows = parseCSV(e.target.result);
+      const h = rows[0].map(s => s.toLowerCase().trim());
+      const col = k => h.indexOf(k);
+      let n = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r[col('description')] && !r[col('amount')]) continue;
+        S.costs.push({ id:uid(), carId:activeCar, date:r[col('date')]||today(), category:r[col('category')]||'Other', desc:r[col('description')]||'', amount:parseFloat(r[col('amount')])||0 });
+        n++;
+      }
+      save(); renderCosts(); notify(`Imported ${n} cost${n===1?'':'s'}`);
+    } catch { notify('Import failed — check CSV format', 'err'); }
+  };
+  reader.readAsText(file);
+}
+
+load();
+renderGarage();
+prefillCalcFromCar();
+</script>
+</body>
+</html>

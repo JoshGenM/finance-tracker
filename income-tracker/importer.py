@@ -14,9 +14,9 @@ from pathlib import Path
 import pandas as pd
 
 BASE_DIR = Path(__file__).parent
-RULES_FILE = BASE_DIR / "category_rules.json"
-MASTER_CSV = BASE_DIR / "finance_master.csv"
-MASTER_XLSX = BASE_DIR / "finance_master.xlsx"
+RULES_FILE = BASE_DIR / "data" / "category_rules.json"
+MASTER_CSV = BASE_DIR / "data" / "finance_master.csv"
+MASTER_XLSX = BASE_DIR / "data" / "finance_master.xlsx"
 
 STANDARD_COLUMNS = [
     "date", "description", "merchant", "amount", "currency", "type",

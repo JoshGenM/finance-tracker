@@ -11,8 +11,8 @@ import pandas as pd
 from flask import Flask, jsonify, render_template, request
 
 BASE_DIR = Path(__file__).parent
-MASTER_CSV = BASE_DIR / "finance_master.csv"
-STARLING_DIR = BASE_DIR / "Starling"
+MASTER_CSV = BASE_DIR / "data" / "finance_master.csv"
+STARLING_DIR = BASE_DIR / "imports" / "starling"
 
 app = Flask(__name__)
 

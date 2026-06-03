@@ -12,7 +12,7 @@ from datetime import datetime
 import pandas as pd
 
 BASE_DIR = Path(__file__).parent
-MASTER_CSV = BASE_DIR / "finance_master.csv"
+MASTER_CSV = BASE_DIR / "data" / "finance_master.csv"
 
 
 def load_master() -> pd.DataFrame:
@@ -117,7 +117,7 @@ def subscriptions(df: pd.DataFrame):
 
 def export_excel_report(df: pd.DataFrame, year: int, month: int):
     period = get_period(df, year, month)
-    outfile = BASE_DIR / f"report_{year}_{month:02d}.xlsx"
+    outfile = BASE_DIR / "data" / f"report_{year}_{month:02d}.xlsx"
 
     with pd.ExcelWriter(outfile, engine="openpyxl") as writer:
         period.to_excel(writer, sheet_name="Transactions", index=False)

@@ -10,8 +10,8 @@ from pathlib import Path
 import pandas as pd
 
 BASE_DIR = Path(__file__).parent
-MASTER_CSV = BASE_DIR / "finance_master.csv"
-RULES_FILE = BASE_DIR / "category_rules.json"
+MASTER_CSV = BASE_DIR / "data" / "finance_master.csv"
+RULES_FILE = BASE_DIR / "data" / "category_rules.json"
 
 
 def list_categories() -> list[str]:
@@ -55,7 +55,7 @@ def reassign(transaction_id: str, category: str, subcategory: str = "", notes: s
         df.loc[mask, "notes"] = notes
 
     df.to_csv(MASTER_CSV, index=False)
-    df.to_excel(BASE_DIR / "finance_master.xlsx", index=False)
+    df.to_excel(BASE_DIR / "data" / "finance_master.xlsx", index=False)
     print(f"Updated {transaction_id} → {category} / {subcategory}")
 
 
