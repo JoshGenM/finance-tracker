@@ -9,22 +9,22 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root {
-  --bg: #f0f9fb;
+  --bg: #f0fdf9;
   --surface: #ffffff;
-  --surface2: #e2f2f5;
-  --surface3: #d6edf1;
-  --border: #c8e8ed;
-  --border2: #ddf0f3;
-  --text: #003135;
-  --muted: #5b8e95;
-  --green: #1a9e48;
-  --red: #b03020;
-  --blue: #0FA4AF;
+  --surface2: #e6f9f3;
+  --surface3: #ccf3e4;
+  --border: #a7f3d0;
+  --border2: #d1fae5;
+  --text: #064e3b;
+  --muted: #4d9c7a;
+  --green: #10b981;
+  --red: #dc2626;
+  --blue: #0ea5e9;
   --purple: #7c3aed;
   --gold: #f59e0b;
-  --teal: #0FA4AF;
+  --teal: #14b8a6;
   --radius: 12px;
-  --shadow: 0 2px 16px rgba(0,49,53,0.08);
+  --shadow: 0 2px 16px rgba(6,78,59,0.08);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100vh}
@@ -197,11 +197,7 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
 <!-- ===== HEADER ===== -->
 <header class="header">
   <div class="logo">
-    <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-      <rect width="30" height="30" rx="9" fill="#0FA4AF"/>
-      <polyline points="5,22 11,13 16,18 25,7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <circle cx="25" cy="7" r="2" fill="white"/>
-    </svg>
+    <a href="../index.html"><img src="../Images/Logo Colour.png" alt="Home" style="height:36px;display:block"></a>
     <h1>Finance Tracker <span>Personal</span></h1>
   </div>
   <div class="header-actions">
@@ -1014,15 +1010,15 @@ function baseChartOpts() {
   return {
     responsive:true, maintainAspectRatio:false,
     plugins:{
-      legend:{ labels:{ color:'#5b8e95', font:{size:12}, boxWidth:14, padding:16 } },
-      tooltip:{ backgroundColor:'#ffffff', borderColor:'#c8e8ed', borderWidth:1, titleColor:'#003135', bodyColor:'#5b8e95',
+      legend:{ labels:{ color:'#4d9c7a', font:{size:12}, boxWidth:14, padding:16 } },
+      tooltip:{ backgroundColor:'#ffffff', borderColor:'#a7f3d0', borderWidth:1, titleColor:'#064e3b', bodyColor:'#4d9c7a',
         callbacks:{ label: c=>`${c.dataset.label}: ${c.parsed.y!=null?c.parsed.y.toFixed(2)+'%':'—'}` }
       }
     },
     scales:{
-      x:{ grid:{color:'rgba(200,232,237,0.8)'}, ticks:{color:'#5b8e95',font:{size:11}} },
-      y:{ grid:{color:'rgba(200,232,237,0.8)'}, ticks:{color:'#5b8e95',font:{size:11}, callback:v=>v!=null?v.toFixed(1)+'%':'' },
-          title:{display:true,text:'Return (%)',color:'#5b8e95',font:{size:11}} }
+      x:{ grid:{color:'rgba(167,243,208,0.6)'}, ticks:{color:'#4d9c7a',font:{size:11}} },
+      y:{ grid:{color:'rgba(167,243,208,0.6)'}, ticks:{color:'#4d9c7a',font:{size:11}, callback:v=>v!=null?v.toFixed(1)+'%':'' },
+          title:{display:true,text:'Return (%)',color:'#4d9c7a',font:{size:11}} }
     }
   };
 }
@@ -1050,8 +1046,8 @@ function renderHistoryChart(ctx) {
   const benchNames = ['S&P 500','FTSE 100','MSCI World'];
 
   const datasets = [{
-    label:'My Portfolio', data:portPct, borderColor:'#0FA4AF',
-    backgroundColor:'rgba(15,164,175,0.08)', borderWidth:2.5,
+    label:'My Portfolio', data:portPct, borderColor:'#10b981',
+    backgroundColor:'rgba(16,185,129,0.08)', borderWidth:2.5,
     pointRadius:snaps.length<15?4:2, fill:true, tension:0.35
   }];
 
@@ -1076,7 +1072,7 @@ function renderComparisonChart(ctx) {
     data:{
       labels:['YTD Return','Monthly Return'],
       datasets:[
-        { label:'My Portfolio', data:[p.ytd,p.monthly], backgroundColor:'rgba(15,164,175,0.75)', borderColor:'#0FA4AF', borderWidth:1, borderRadius:6 },
+        { label:'My Portfolio', data:[p.ytd,p.monthly], backgroundColor:'rgba(16,185,129,0.75)', borderColor:'#10b981', borderWidth:1, borderRadius:6 },
         { label:'S&P 500',      data:[sp.ytd,sp.monthly], backgroundColor:'rgba(245,158,11,0.65)', borderColor:'#f59e0b', borderWidth:1, borderRadius:6 },
         { label:'FTSE 100',     data:[ft.ytd,ft.monthly], backgroundColor:'rgba(168,85,247,0.65)', borderColor:'#a855f7', borderWidth:1, borderRadius:6 },
         { label:'MSCI World',   data:[wo.ytd,wo.monthly], backgroundColor:'rgba(34,197,94,0.65)',  borderColor:'#22c55e', borderWidth:1, borderRadius:6 }

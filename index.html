@@ -9,13 +9,14 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0d0f14;
-      --surface: #141820;
-      --border: #1e2533;
-      --accent: #00d4aa;
-      --accent-dim: #00a882;
-      --text: #e2e8f0;
-      --muted: #8892a4;
+      --bg: #f0fdf9;
+      --surface: #ffffff;
+      --surface2: #e6f9f3;
+      --border: #a7f3d0;
+      --accent: #10b981;
+      --accent-dim: #059669;
+      --text: #064e3b;
+      --muted: #4d9c7a;
       --nav-h: 60px;
     }
 
@@ -31,7 +32,7 @@
       position: fixed;
       top: 0; left: 0; right: 0;
       height: var(--nav-h);
-      background: rgba(13, 15, 20, 0.92);
+      background: rgba(240, 253, 249, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -91,7 +92,7 @@
       border-radius: 8px;
       min-width: 180px;
       overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      box-shadow: 0 8px 24px rgba(6,78,59,0.12);
     }
 
     .dropdown:hover .dropdown-menu,
@@ -125,8 +126,8 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(135deg, #0d1a2a 0%, #0d0f14 50%, #091a15 100%);
-      opacity: 0.97;
+      background: linear-gradient(135deg, #d1fae5 0%, #f0fdf9 50%, #e0f2fe 100%);
+      opacity: 1;
     }
 
     /* animated grid lines */
@@ -234,7 +235,7 @@
     .card:hover {
       border-color: var(--accent);
       transform: translateY(-3px);
-      box-shadow: 0 8px 28px rgba(0, 212, 170, 0.12);
+      box-shadow: 0 8px 28px rgba(16, 185, 129, 0.15);
     }
 
     .card-icon { font-size: 1.6rem; }
@@ -308,7 +309,7 @@
 <body>
 
   <nav>
-    <a class="nav-brand" href="#">JM Finance</a>
+    <a class="nav-brand" href="index.html"><img src="Images/Logo Colour.png" alt="JM Finance" style="height:36px;display:block"></a>
     <ul class="nav-links">
       <li><a href="#home">Home</a></li>
 

@@ -5,24 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Car Tracker</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root {
-  --bg: #0d0f14;
-  --surface: #141820;
-  --surface2: #1a2030;
-  --border: #1e2533;
-  --border2: #242d3d;
-  --accent: #00d4aa;
-  --accent-dim: #00a882;
-  --accent-glow: rgba(0,212,170,0.12);
-  --text: #e2e8f0;
-  --muted: #8892a4;
-  --green: #22c55e;
-  --red: #ef4444;
+  --bg: #f0fdf9;
+  --surface: #ffffff;
+  --surface2: #e6f9f3;
+  --border: #a7f3d0;
+  --border2: #d1fae5;
+  --accent: #10b981;
+  --accent-dim: #059669;
+  --accent-glow: rgba(16,185,129,0.12);
+  --text: #064e3b;
+  --muted: #4d9c7a;
+  --green: #10b981;
+  --red: #dc2626;
   --gold: #f59e0b;
-  --blue: #3b82f6;
+  --blue: #0ea5e9;
   --radius: 12px;
-  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow: 0 4px 24px rgba(6,78,59,0.12);
   --nav-h: 60px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -34,7 +37,7 @@ html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:-a
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
 
 /* ── NAV ── */
-.nav{position:sticky;top:0;height:var(--nav-h);background:rgba(13,15,20,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 2rem;gap:1rem;z-index:1000}
+.nav{position:sticky;top:0;height:var(--nav-h);background:rgba(240,253,249,0.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 2rem;gap:1rem;z-index:1000}
 .nav-brand{font-size:1rem;font-weight:700;color:var(--accent);letter-spacing:0.04em;text-decoration:none;margin-right:auto}
 .nav-back{font-size:0.85rem;color:var(--muted);text-decoration:none;padding:0.4rem 0.9rem;border:1px solid var(--border);border-radius:6px;transition:color 0.15s,border-color 0.15s}
 .nav-back:hover{color:var(--text);border-color:var(--accent)}
@@ -181,6 +184,8 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
 .calc-result-row.total{font-weight:700;font-size:1rem;padding-top:0.75rem;margin-top:0.25rem}
 .calc-result-label{color:var(--muted)}
 .calc-result-value{font-weight:600;color:var(--text)}
+#calcMap{height:340px;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-top:1.5rem;display:none}
+#calcMap .leaflet-tile-pane{filter:brightness(0.85) saturate(0.7)}
 
 /* ── RESPONSIVE ── */
 @media(max-width:900px){
@@ -200,7 +205,11 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
 
 <!-- NAV -->
 <nav class="nav">
-  <a class="nav-brand" href="#">Car Tracker</a>
+  <a class="nav-brand" href="../index.html"><img src="../Images/Logo Colour.png" alt="Home" style="height:36px;display:block"></a>
+  <div style="display:flex;gap:0.5rem;margin-right:0.75rem">
+    <button class="btn btn-ghost btn-sm" onclick="exportAll()">&#8593; Export Excel</button>
+    <label class="btn btn-ghost btn-sm" style="cursor:pointer">&#8595; Import Excel<input type="file" accept=".xlsx,.xls" style="display:none" onchange="importAll(this.files[0]);this.value=''"></label>
+  </div>
   <a class="nav-back" href="../index.html">&#8592; Home</a>
 </nav>
 
@@ -433,6 +442,7 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
         </div>
       </div>
     </div>
+    <div id="calcMap"></div>
   </div>
 
 </div><!-- /main -->
@@ -498,7 +508,7 @@ tbody td{padding:10px 14px;font-size:13px;vertical-align:middle}
 <div class="modal-overlay" id="tripModal">
   <div class="modal modal-wide">
     <div class="modal-head">
-      <h2>Log Trip</h2>
+      <h2 id="tripModalTitle">Log Trip</h2>
       <button class="modal-close" onclick="closeModal('tripModal')">×</button>
     </div>
 
@@ -641,6 +651,7 @@ let S = { cars: [], trips: [], costs: [] };
 let activeCar = null;
 let editCarId = null;
 let editCostId = null;
+let editTripId = null;
 let monthChart = null;
 let calcRouteTimer = null;
 let tripRouteDistMiles = 0;
@@ -877,32 +888,41 @@ function renderMonthChart() {
     type: 'bar',
     data: {
       labels: labels.map(l=>{ const [y,m]=l.split('-'); return new Date(+y,+m-1).toLocaleString('en-GB',{month:'short',year:'2-digit'}); }),
-      datasets: [{ label:'Fuel Spend', data, backgroundColor:'rgba(0,212,170,0.6)', borderColor:'#00d4aa', borderWidth:1, borderRadius:6 }]
+      datasets: [{ label:'Fuel Spend', data, backgroundColor:'rgba(16,185,129,0.6)', borderColor:'#10b981', borderWidth:1, borderRadius:6 }]
     },
     options: {
       responsive:true, maintainAspectRatio:false,
-      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#141820', borderColor:'#1e2533', borderWidth:1, titleColor:'#e2e8f0', bodyColor:'#8892a4',
+      plugins:{ legend:{display:false}, tooltip:{ backgroundColor:'#ffffff', borderColor:'#a7f3d0', borderWidth:1, titleColor:'#064e3b', bodyColor:'#4d9c7a',
         callbacks:{ label: c=>`£${c.parsed.y.toFixed(2)}` } }},
       scales:{
-        x:{ grid:{color:'rgba(30,37,51,0.8)'}, ticks:{color:'#8892a4',font:{size:11}} },
-        y:{ grid:{color:'rgba(30,37,51,0.8)'}, ticks:{color:'#8892a4',font:{size:11}, callback:v=>'£'+v.toFixed(0)} }
+        x:{ grid:{color:'rgba(167,243,208,0.6)'}, ticks:{color:'#4d9c7a',font:{size:11}} },
+        y:{ grid:{color:'rgba(167,243,208,0.6)'}, ticks:{color:'#4d9c7a',font:{size:11}, callback:v=>'£'+v.toFixed(0)} }
       }
     }
   });
 }
 
 // ── TRIPS ─────────────────────────────────────────────────────────
-function openTripModal() {
+function openTripModal(id) {
   if (!activeCar) { notify('Select a vehicle first', 'err'); return; }
-  document.getElementById('t_date').value = today();
-  document.getElementById('t_date_r').value = today();
-  ['t_miles','t_desc','t_fuel_price','t_mpg','t_from','t_to'].forEach(id=>{
-    const el=document.getElementById(id); if(el) el.value='';
-  });
+  editTripId = id || null;
+  document.getElementById('tripModalTitle').textContent = id ? 'Edit Trip' : 'Log Trip';
+
+  const t = id ? S.trips.find(x=>x.id===id) : null;
+  document.getElementById('t_date').value   = t ? t.date   : today();
+  document.getElementById('t_date_r').value = t ? t.date   : today();
+  document.getElementById('t_desc').value        = t ? t.desc||''           : '';
+  document.getElementById('t_miles').value       = t ? t.miles||''          : '';
+  document.getElementById('t_fuel_price').value  = t ? t.fuelPriceUsed||'' : '';
+  document.getElementById('t_mpg').value         = t ? t.mpgUsed||''       : '';
+  document.getElementById('t_from').value        = t ? t.from||''           : '';
+  document.getElementById('t_to').value          = t ? t.to||''             : '';
+
   tripModeSwitch('miles');
   document.getElementById('tripAutoCalc').style.display='none';
   document.getElementById('trip_route_result').style.display='none';
   tripRouteDistMiles = 0;
+  if (t) autoCalcTrip();
   openModal('tripModal');
 }
 
@@ -969,8 +989,8 @@ function saveTrip() {
   const from = document.getElementById('t_from').value.trim();
   const to = document.getElementById('t_to').value.trim();
 
-  S.trips.push({
-    id: uid(),
+  const entry = {
+    id: editTripId || uid(),
     carId: activeCar,
     date: date || today(),
     desc: document.getElementById('t_desc').value.trim(),
@@ -981,13 +1001,20 @@ function saveTrip() {
     fuelCost: fuelCost||null,
     from: from||null,
     to: to||null
-  });
+  };
+
+  if (editTripId) {
+    const idx = S.trips.findIndex(t=>t.id===editTripId);
+    if (idx !== -1) S.trips[idx] = entry;
+  } else {
+    S.trips.push(entry);
+  }
 
   save();
   closeModal('tripModal');
   renderTrips();
   renderGarage();
-  notify('Trip logged');
+  notify(editTripId ? 'Trip updated' : 'Trip logged');
 }
 
 function deleteTrip(id) {
@@ -1023,7 +1050,10 @@ function renderTrips() {
     <td>${t.litres!=null?fmt(t.litres,2)+' L':'—'}</td>
     <td style="color:var(--accent)">${t.fuelCost!=null?'£'+fmt(t.fuelCost,2):'—'}</td>
     <td style="font-size:12px;color:var(--muted)">${t.from&&t.to?`${t.from} → ${t.to}`:'—'}</td>
-    <td><button class="btn btn-danger btn-xs" onclick="deleteTrip('${t.id}')">✕</button></td>
+    <td style="display:flex;gap:4px">
+      <button class="btn btn-ghost btn-xs" onclick="openTripModal('${t.id}')">Edit</button>
+      <button class="btn btn-danger btn-xs" onclick="deleteTrip('${t.id}')">✕</button>
+    </td>
   </tr>`).join('');
 
   const totMiles = trips.reduce((s,t)=>s+(t.miles||0),0);
@@ -1186,6 +1216,7 @@ function calcModeSwitch(mode) {
   document.getElementById('calc-tab-route').classList.toggle('active', mode==='route');
   document.getElementById('calc-miles-input').style.display = mode==='miles'?'':'none';
   document.getElementById('calc-route-input').style.display = mode==='route'?'':'none';
+  if (mode==='miles') document.getElementById('calcMap').style.display='none';
   calcFuel();
 }
 
@@ -1194,20 +1225,66 @@ function calcRouteDebounce() {
   calcRouteTimer = setTimeout(lookupCalcRoute, 1200);
 }
 
+let calcLeafletMap = null;
+let calcRouteLayer = null;
+
 async function lookupCalcRoute() {
   const from = document.getElementById('calc_from').value.trim();
-  const to = document.getElementById('calc_to').value.trim();
+  const to   = document.getElementById('calc_to').value.trim();
   if (!from || !to || from.length<3 || to.length<3) return;
   try {
     const [fromCoord, toCoord] = await Promise.all([geocode(from), geocode(to)]);
     if (!fromCoord || !toCoord) return;
-    const dist = await getRouteDist(fromCoord, toCoord);
-    if (!dist) return;
-    calcRouteDistMiles = dist.miles;
-    document.getElementById('calc_route_result').style.display='';
-    document.getElementById('calc_route_dist').textContent = fmt(dist.miles,1)+' miles';
-    document.getElementById('calc_route_meta').textContent = fmt(dist.km,1)+' km · est. '+dist.duration;
+
+    const url = `https://router.project-osrm.org/route/v1/driving/${fromCoord.lon},${fromCoord.lat};${toCoord.lon},${toCoord.lat}?overview=full&geometries=geojson`;
+    const res  = await fetch(url);
+    const data = await res.json();
+    if (!data.routes || !data.routes.length) return;
+
+    const route   = data.routes[0];
+    const metres  = route.distance;
+    const secs    = route.duration;
+    const km      = metres / 1000;
+    const miles   = km * 0.621371;
+    const mins    = Math.round(secs / 60);
+    const dur     = mins >= 60 ? `${Math.floor(mins/60)}h ${mins%60}m` : `${mins}m`;
+
+    calcRouteDistMiles = miles;
+    document.getElementById('calc_route_result').style.display = '';
+    document.getElementById('calc_route_dist').textContent  = fmt(miles,1)+' miles';
+    document.getElementById('calc_route_meta').textContent  = fmt(km,1)+' km · est. '+dur;
     calcFuel();
+
+    // ── Map ──
+    const mapEl = document.getElementById('calcMap');
+    mapEl.style.display = '';
+
+    if (!calcLeafletMap) {
+      calcLeafletMap = L.map('calcMap', { zoomControl: true, scrollWheelZoom: false });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors', maxZoom: 18
+      }).addTo(calcLeafletMap);
+    }
+
+    if (calcRouteLayer) calcLeafletMap.removeLayer(calcRouteLayer);
+    calcRouteLayer = L.layerGroup().addTo(calcLeafletMap);
+
+    const coords = route.geometry.coordinates.map(([lon,lat])=>[lat,lon]);
+    L.polyline(coords, { color:'#00d4aa', weight:4, opacity:0.85 }).addTo(calcRouteLayer);
+
+    const pinStyle = color => `
+      background:${color};width:12px;height:12px;border-radius:50%;
+      border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.5)`;
+    L.marker([fromCoord.lat, fromCoord.lon], {
+      icon: L.divIcon({ html:`<div style="${pinStyle('#00d4aa')}"></div>`, className:'', iconSize:[12,12], iconAnchor:[6,6] })
+    }).bindTooltip(from, {permanent:false}).addTo(calcRouteLayer);
+    L.marker([toCoord.lat, toCoord.lon], {
+      icon: L.divIcon({ html:`<div style="${pinStyle('#f59e0b')}"></div>`, className:'', iconSize:[12,12], iconAnchor:[6,6] })
+    }).bindTooltip(to, {permanent:false}).addTo(calcRouteLayer);
+
+    const bounds = L.latLngBounds(coords);
+    calcLeafletMap.fitBounds(bounds, { padding:[32,32] });
+    setTimeout(()=>calcLeafletMap.invalidateSize(), 50);
   } catch(e) {}
 }
 
@@ -1351,6 +1428,95 @@ function importCosts(file) {
     } catch { notify('Import failed — check CSV format', 'err'); }
   };
   reader.readAsText(file);
+}
+
+// ── FULL BACKUP EXPORT / IMPORT (Excel) ──────────────────────────
+function exportAll() {
+  const wb = XLSX.utils.book_new();
+
+  // Vehicles sheet
+  const carRows = [['id','registration','make','model','year','fuel','mpg','fuel_price_per_litre','mileage','purchase_price']];
+  S.cars.forEach(c => carRows.push([c.id,c.reg||'',c.make||'',c.model||'',c.year||'',c.fuel||'',c.mpg||'',c.fuel_price||'',c.mileage||'',c.purchase_price||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(carRows), 'Vehicles');
+
+  // Trips sheet
+  const tripRows = [['id','car_id','date','description','from','to','miles','mpg_used','fuel_price_used','litres','fuel_cost']];
+  S.trips.forEach(t => tripRows.push([t.id,t.carId,t.date,t.desc||'',t.from||'',t.to||'',t.miles||'',t.mpgUsed||'',t.fuelPriceUsed||'',t.litres||'',t.fuelCost||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tripRows), 'Trips');
+
+  // Running Costs sheet
+  const costRows = [['id','car_id','date','category','description','amount']];
+  S.costs.forEach(c => costRows.push([c.id,c.carId,c.date,c.category||'',c.desc||'',c.amount||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(costRows), 'Running Costs');
+
+  XLSX.writeFile(wb, `car-tracker-backup_${today()}.xlsx`);
+}
+
+function importAll(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+
+      function sheetToObjects(name) {
+        const ws = wb.Sheets[name];
+        if (!ws) throw new Error(`Missing sheet: ${name}`);
+        return XLSX.utils.sheet_to_json(ws, { defval: '' });
+      }
+
+      const rawCars  = sheetToObjects('Vehicles');
+      const rawTrips = sheetToObjects('Trips');
+      const rawCosts = sheetToObjects('Running Costs');
+
+      if (!confirm(`This will replace ALL current data with the backup (${rawCars.length} vehicles, ${rawTrips.length} trips, ${rawCosts.length} costs). Continue?`)) return;
+
+      S.cars = rawCars.map(r => ({
+        id: r.id || uid(),
+        reg: r.registration || '',
+        make: r.make || '',
+        model: r.model || '',
+        year: r.year || '',
+        fuel: r.fuel || 'petrol',
+        mpg: parseFloat(r.mpg) || 0,
+        fuel_price: parseFloat(r.fuel_price_per_litre) || 0,
+        mileage: parseFloat(r.mileage) || 0,
+        purchase_price: parseFloat(r.purchase_price) || 0,
+      }));
+
+      S.trips = rawTrips.map(r => ({
+        id: r.id || uid(),
+        carId: r.car_id || '',
+        date: r.date || today(),
+        desc: r.description || '',
+        from: r.from || '',
+        to: r.to || '',
+        miles: parseFloat(r.miles) || 0,
+        mpgUsed: parseFloat(r.mpg_used) || null,
+        fuelPriceUsed: parseFloat(r.fuel_price_used) || null,
+        litres: parseFloat(r.litres) || null,
+        fuelCost: parseFloat(r.fuel_cost) || null,
+      }));
+
+      S.costs = rawCosts.map(r => ({
+        id: r.id || uid(),
+        carId: r.car_id || '',
+        date: r.date || today(),
+        category: r.category || 'Other',
+        desc: r.description || '',
+        amount: parseFloat(r.amount) || 0,
+      }));
+
+      activeCar = S.cars[0]?.id || null;
+      localStorage.setItem('ct_active_car', activeCar || '');
+      save();
+      renderGarage();
+      renderTrips();
+      renderCosts();
+      notify('Backup restored');
+    } catch(err) { notify('Import failed — ' + err.message, 'err'); }
+  };
+  reader.readAsArrayBuffer(file);
 }
 
 load();
