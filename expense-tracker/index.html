@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+:root {
+  --bg: #f0fdf9;
+  --surface: #ffffff;
+  --surface2: #e6f9f3;
+  --surface3: #ccf3e4;
+  --border: #a7f3d0;
+  --border2: #d1fae5;
+  --text: #064e3b;
+  --muted: #4d9c7a;
+  --green: #10b981;
+  --red: #dc2626;
+  --blue: #0ea5e9;
+  --purple: #7c3aed;
+  --gold: #f59e0b;
+  --teal: #14b8a6;
+  --orange: #f97316;
+  --pink: #ec4899;
+  --radius: 12px;
+  --shadow: 0 2px 16px rgba(6,78,59,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.5}
+
+/* ---- HEADER ---- */
+.header{display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:60px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo h1{font-size:17px;font-weight:700;letter-spacing:-0.3px}
+.logo span{font-size:11px;color:var(--muted);font-weight:400;padding:2px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;margin-left:4px}
+.header-actions{display:flex;gap:8px;align-items:center}
+.nav-links{display:flex;gap:4px;margin-right:8px;padding-right:12px;border-right:1px solid var(--border)}
+.nav-link{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;text-decoration:none;color:var(--muted);transition:all 0.15s;border:1px solid transparent}
+.nav-link:hover{background:var(--surface2);border-color:var(--border);color:var(--text)}
+.nav-link.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* ---- BUTTONS ---- */
+.btn{padding:7px 14px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;line-height:1.3;white-space:nowrap;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.25)}
+.btn-sm{padding:4px 10px;font-size:12px;border-radius:6px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:5px}
+
+/* ---- MAIN ---- */
+.main{padding:20px 28px;max-width:1480px;margin:0 auto}
+
+/* ---- UPLOAD ---- */
+.upload-card{background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius);padding:14px 20px;margin-bottom:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transition:border-color 0.2s,background 0.2s}
+.upload-card.dragover{border-color:var(--blue);background:rgba(14,165,233,0.04)}
+.upload-label{font-size:12px;color:var(--muted)}
+.file-input{display:none}
+.file-name{font-size:12px;color:var(--muted);font-style:italic}
+.format-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;background:rgba(14,165,233,0.1);color:var(--blue);border:1px solid rgba(14,165,233,0.25)}
+
+/* ---- MONTH PILLS BAR ---- */
+.pills-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pills-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-right:4px;white-space:nowrap}
+
+/* ---- GRID ---- */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+
+/* ---- STAT CARD ---- */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.blue::before{background:var(--blue)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.gold::before{background:var(--gold)}
+.stat-card.teal::before{background:var(--teal)}
+.stat-card.red::before{background:var(--red)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;font-weight:500}
+.stat-value{font-size:26px;font-weight:700;line-height:1;margin-bottom:6px}
+.stat-sub{font-size:12px;color:var(--muted)}
+.positive{color:var(--green)!important}
+.negative{color:var(--red)!important}
+.neutral{color:var(--muted)!important}
+
+/* ---- CHART CARD ---- */
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:22px}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.chart-title{font-size:15px;font-weight:600}
+.chart-wrap{height:280px;position:relative}
+
+/* ---- TABLE CARD ---- */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.table-title{font-size:15px;font-weight:600}
+.table-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-pills{display:flex;gap:4px;flex-wrap:wrap}
+.pill{padding:4px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all 0.15s;font-weight:500}
+.pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pill:disabled{opacity:0.3;cursor:default}
+.search-input{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;outline:none;width:160px;transition:border-color 0.15s}
+.search-input:focus{border-color:var(--blue)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+thead th{padding:9px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none;font-weight:600;background:var(--surface2)}
+thead th:hover{color:var(--text)}
+tbody tr{border-bottom:1px solid var(--border2);transition:background 0.1s}
+tbody tr:hover{background:var(--surface2)}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
+.tfoot-row td{padding:10px 14px;font-size:13px;font-weight:600;background:var(--surface2);border-top:1px solid var(--border)}
+.empty-state{text-align:center;padding:56px 20px;color:var(--muted)}
+.empty-state h3{font-size:16px;margin-bottom:8px;color:var(--text)}
+.empty-state p{margin-bottom:16px;line-height:1.6}
+
+/* ---- CATEGORY DISPLAY ---- */
+.cat-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;flex-shrink:0;vertical-align:middle}
+.badge-cat{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.cat-select{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;outline:none;max-width:160px;font-family:inherit}
+.cat-select:focus{border-color:var(--blue)}
+.cat-select.unset{color:var(--muted);border-color:var(--gold);background:rgba(245,158,11,0.06)}
+.cat-select.pinned{border-color:var(--purple);background:rgba(124,58,237,0.06)}
+
+/* ---- MODAL ---- */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,49,53,0.35);z-index:500;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;width:100%;max-width:680px;margin:auto;box-shadow:var(--shadow)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:17px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1;padding:0;transition:color 0.15s}
+.modal-close:hover{color:var(--text)}
+
+/* ---- MAPPINGS TABLE ---- */
+.map-table{width:100%;border-collapse:collapse;font-size:13px}
+.map-table th{padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border);font-weight:600}
+.map-table td{padding:9px 12px;border-bottom:1px solid var(--border2)}
+.map-table tr:last-child td{border-bottom:none}
+.map-table tr:hover td{background:var(--surface2)}
+
+/* ---- NOTIFICATION ---- */
+.notif{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 16px;font-size:13px;z-index:2000;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:320px;box-shadow:var(--shadow)}
+.notif.show{transform:translateY(0);opacity:1}
+.notif.ok{border-color:var(--green)}
+.notif.err{border-color:var(--red)}
+
+/* ---- FORM ELEMENTS ---- */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.fg input,.fg select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:8px 11px;font-size:13px;outline:none;transition:border-color 0.15s;width:100%}
+.fg input:focus,.fg select:focus{border-color:var(--blue)}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.charts-row{grid-template-columns:1fr!important}}
+@media(max-width:780px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .main{padding:14px 16px}
+  .header{padding:0 16px}
+  .header-actions .btn span{display:none}
+  .nav-link span{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <div class="logo">
+    <a href="../index.html"><img src="../Images/Logo Colour.png" alt="Home" style="height:36px;display:block" onerror="this.style.display='none'"></a>
+    <h1>Finance Tracker <span>Personal</span></h1>
+  </div>
+  <div class="header-actions">
+    <nav class="nav-links">
+      <a href="../finance-tracker/index.html" class="nav-link"><span>Portfolio</span></a>
+      <a href="../finance-tracker/pension-planner.html" class="nav-link"><span>Pension</span></a>
+      <a href="../expense-tracker/index.html" class="nav-link active"><span>Expenses</span></a>
+    </nav>
+    <button class="btn btn-ghost btn-sm" onclick="openMappingsModal()">&#9776; <span>Mappings</span></button>
+    <button class="btn btn-danger btn-sm" onclick="confirmClearAll()">&#10005; <span>Clear Data</span></button>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <!-- Upload Bar -->
+  <div class="upload-card" id="dropZone"
+       ondragover="event.preventDefault();this.classList.add('dragover')"
+       ondragleave="this.classList.remove('dragover')"
+       ondrop="handleDrop(event)">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 3v11M5 8l5-5 5 5" stroke="#7a8faa" stroke-width="1.8" stroke-linecap="round"/><path d="M2 17h16" stroke="#7a8faa" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="upload-label">Import bank statement:</span>
+    <button id="loadStatementsBtn" class="btn btn-primary btn-sm" onclick="loadAllStatements()">&#8634; Load Statements</button>
+    <label class="btn btn-secondary btn-sm" for="csvInput" style="cursor:pointer">&#128194; Upload CSV</label>
+    <input type="file" id="csvInput" class="file-input" accept=".csv,.txt" onchange="handleFileInput(this)">
+    <span class="format-badge" id="formatBadge" style="display:none"></span>
+    <span class="file-name" id="csvFileName">or drag &amp; drop a CSV here &mdash; Starling, Amex, Monzo, HSBC, Lloyds, Barclays, NatWest</span>
+  </div>
+
+  <!-- Year / Month Filter -->
+  <div class="pills-bar">
+    <span class="pills-label">Year</span>
+    <div class="filter-pills" id="yearPills">
+      <button class="pill active" onclick="toggleYear('All')">All</button>
+    </div>
+  </div>
+  <div class="pills-bar">
+    <span class="pills-label">Month</span>
+    <div class="filter-pills" id="monthPills">
+      <button class="pill active" onclick="toggleMonth('All')">All</button>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card blue"><div class="stat-label">Total Spend</div><div class="stat-value">—</div><div class="stat-sub">No data yet</div></div>
+    <div class="stat-card green"><div class="stat-label">Top Category</div><div class="stat-value">—</div><div class="stat-sub">&nbsp;</div></div>
+    <div class="stat-card gold"><div class="stat-label">Avg Monthly Spend</div><div class="stat-value">—</div><div class="stat-sub">&nbsp;</div></div>
+    <div class="stat-card teal"><div class="stat-label">Uncategorized</div><div class="stat-value">0</div><div class="stat-sub">transactions need a category</div></div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-row" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px">
+    <div class="chart-card" style="margin-bottom:0">
+      <div class="chart-header">
+        <span class="chart-title">Spend by Category</span>
+        <span style="font-size:11px;color:var(--muted)" id="donutNote"></span>
+      </div>
+      <div class="chart-wrap"><canvas id="donutChart"></canvas></div>
+    </div>
+    <div class="chart-card" style="margin-bottom:0">
+      <div class="chart-header">
+        <span class="chart-title">Monthly Spend</span>
+        <span style="font-size:11px;color:var(--muted)">All time</span>
+      </div>
+      <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Transaction Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">Transactions</span>
+      <div class="table-controls">
+        <div class="filter-pills" id="catPills">
+          <button class="pill active" onclick="toggleCatFilter('All')">All</button>
+        </div>
+        <input class="search-input" type="text" placeholder="Search merchants..." id="searchInput" oninput="renderTable()">
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('date')" style="width:110px">Date &#8597;</th>
+            <th onclick="sortBy('merchant')">Merchant &#8597;</th>
+            <th onclick="sortBy('amount')" style="width:110px;text-align:right">Amount &#8597;</th>
+            <th style="width:180px">Category</th>
+          </tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+        <tfoot id="txFoot"></tfoot>
+      </table>
+    </div>
+    <div class="empty-state" id="tableEmpty">
+      <h3>No transactions yet</h3>
+      <p>Upload a bank statement CSV to get started.<br>Starling, Monzo, HSBC, Lloyds, Barclays, and NatWest are auto-detected.</p>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ===== MAPPINGS MODAL ===== -->
+<div class="modal-overlay" id="mappingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Merchant &rarr; Category Mappings</h2>
+      <button class="modal-close" onclick="closeModal('mappingsModal')">&times;</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+      <input class="search-input" id="mapSearch" placeholder="Search merchants..." style="width:auto;flex:1" oninput="renderMappingsTable()">
+      <label class="btn btn-ghost btn-sm" for="mapImportFile" style="cursor:pointer">&#8593; Import JSON</label>
+      <input type="file" id="mapImportFile" class="file-input" accept=".json" onchange="importMappings(this)">
+      <button class="btn btn-ghost btn-sm" onclick="exportMappings()">&#8595; Export JSON</button>
+    </div>
+    <div style="max-height:400px;overflow-y:auto;border:1px solid var(--border);border-radius:8px">
+      <table class="map-table">
+        <thead>
+          <tr>
+            <th>Merchant (normalized)</th>
+            <th style="width:170px">Category</th>
+            <th style="width:50px;text-align:center">Del</th>
+          </tr>
+        </thead>
+        <tbody id="mapBody"></tbody>
+      </table>
+      <div id="mapEmpty" style="display:none;text-align:center;padding:28px;color:var(--muted);font-size:13px">
+        No mappings saved yet. Assign categories in the transactions table to build this list.
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="closeModal('mappingsModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NOTIFICATION ===== -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const CATEGORIES = ['Bills','House','Personal Care','Hobbies','Transport','Holiday','Company','Shopping','Groceries','Eating Out','Excluding'];
+
+const CAT_COLORS = {
+  Bills:          '#0ea5e9',
+  House:          '#10b981',
+  'Personal Care':'#f59e0b',
+  Hobbies:        '#7c3aed',
+  Transport:      '#14b8a6',
+  Holiday:        '#f97316',
+  Company:        '#64748b',
+  Shopping:       '#ec4899',
+  Groceries:      '#22c55e',
+  'Eating Out':   '#fb923c',
+  Excluding:      '#94a3b8',
+  Uncategorized:  '#d1d5db'
+};
+
+// ============================================================
+// DEFAULT MERCHANT MAPPINGS
+// ============================================================
+const DEFAULT_MAPPINGS = {
+  // Excluding — internal transfers / not real spend
+  'JOSHUA MUNDAY': 'Excluding',
+  'NOAH_JO': 'Excluding',        // PayPal *NOAH_JO — internal
+  'ACYCRMJK': 'Excluding',       // PayPal *ACYCRMJK — unidentified internal code
+  'MEMBERSHIP FEE': 'Excluding',  // Amex annual fee
+  'INTEREST CHARGE': 'Excluding', // Amex interest
+  // Bills
+  'COMMUNITY FIBRE': 'Bills',
+  'BRITISH GAS': 'Bills',
+  'FUSE ENERGY': 'Bills',
+  'THAMES WATER': 'Bills',
+  'SPOTIFY': 'Bills',
+  'AMAZON MUSIC': 'Bills',
+  'BUPA': 'Bills',
+  'HASTINGS DIRECT': 'Bills',
+  'SWINTON INSURANCE': 'Bills',
+  'ADMIRAL': 'Bills',
+  'THE AA': 'Bills',
+  'GITHUB': 'Bills',
+  'OPENAI': 'Bills',
+  'NAMECHEAP': 'Bills',
+  'DVLA': 'Bills',
+  'SMARTY': 'Bills',
+  'SMARTY.CO.UK': 'Bills',
+  'GOOGLE ONE': 'Bills',
+  'DISNEYPLUS': 'Bills',
+  'NETFLIX': 'Bills',
+  'PERPLEXITY.AI': 'Bills',
+  'ROYAL MAIL': 'Bills',
+  'ROYAL MAIL ROYA': 'Bills',
+  'POST OFFICE': 'Bills',
+  'PLAYSTATION': 'Bills',
+  // Groceries
+  'TESCO': 'Groceries',
+  'TESCO PETROL': 'Groceries',
+  'TESCO STORE': 'Groceries',
+  "SAINSBURY'S": 'Groceries',
+  "SAINSBURY'S SUPERMARKET": 'Groceries',
+  'SAINSBURYS SUPERMARKET': 'Groceries',
+  'MORRISONS': 'Groceries',
+  'ASDA': 'Groceries',
+  'ASDA PETROL': 'Groceries',
+  'LIDL': 'Groceries',
+  'LIDL DIENSTLEISTUNG': 'Groceries',
+  'ALDI SUED': 'Groceries',
+  'CO-OP': 'Groceries',
+  'EAST OF ENGLAND CO-OP': 'Groceries',
+  'WAITROSE & PARTNERS': 'Groceries',
+  'MARKS & SPENCER': 'Groceries',
+  'ICELAND': 'Groceries',
+  'BROOK GREEN WHOLEFOODS': 'Groceries',
+  'FULAI SUPERMARKET': 'Groceries',
+  'MI SUPERMARKET': 'Groceries',
+  'MAIDENHEAD SUPERSTORE': 'Groceries',
+  'STUARTS FRUIT AND VEG': 'Groceries',
+  'SELECT AND SAVE': 'Groceries',
+  'MANY MART': 'Groceries',
+  'REWE': 'Groceries',
+  'MORR ST ALBANS': 'Groceries',
+  'HELLOFRESH': 'Groceries',
+  // Eating Out
+  "MCDONALD'S": 'Eating Out',
+  'KFC': 'Eating Out',
+  'BURGER KING': 'Eating Out',
+  'FIVE GUYS': 'Eating Out',
+  'GREGGS': 'Eating Out',
+  'WETHERSPOON': 'Eating Out',
+  'JD WETHERSPOONS': 'Eating Out',
+  'WASABI': 'Eating Out',
+  'UBER EATS': 'Eating Out',
+  'POPEYES CHICKEN': 'Eating Out',
+  "MORLEY'S": 'Eating Out',
+  'ZIZZI': 'Eating Out',
+  'THREE UNCLES': 'Eating Out',
+  'BREWDOG': 'Eating Out',
+  'BREWBOARD TAPROOM': 'Eating Out',
+  'PIZZA PRONTO': 'Eating Out',
+  'WOK AND POT': 'Eating Out',
+  'HAMMAD DONER KEBAB': 'Eating Out',
+  'LA MIAN': 'Eating Out',
+  'KIMS BULGOGI': 'Eating Out',
+  'TANYAS FISH BAR': 'Eating Out',
+  'BAKEWELL FISH AND CHIP': 'Eating Out',
+  'SSP': 'Eating Out',
+  'TEBAY SERVICES': 'Eating Out',
+  'INDUSTRY TAP': 'Eating Out',
+  // Transport
+  'TFL': 'Transport',
+  'TRAINLINE': 'Transport',
+  'TRAINLINE.COM': 'Transport',
+  'GREATER ANGLIA RAILWAY': 'Transport',
+  'GREATERANGL': 'Transport',
+  'GREATER ANGLIE': 'Transport',
+  'GREAT WESTERN RAILWAY': 'Transport',
+  'STAGECOACH': 'Transport',
+  'ARRIVA': 'Transport',
+  'WEST MIDLANDS COMBINED AUTHORITY': 'Transport',
+  'UBER': 'Transport',
+  'UBERPAYMENT': 'Transport',
+  'UBERTRIP': 'Transport',
+  'PAYBYPHONE': 'Transport',
+  'ZIPCAR': 'Transport',
+  'ENTERPRISE RENT-A-CAR': 'Transport',
+  'ENTERPRISE RENT A CAR': 'Transport',
+  'EUROPCAR': 'Transport',
+  'BP': 'Transport',
+  'ESSO': 'Transport',
+  'RONTEC': 'Transport',
+  'SHELL': 'Transport',
+  'METRO BILBAO': 'Transport',
+  'TRAJEKT KAMENARI': 'Transport',
+  // Holiday
+  'EASYJET': 'Holiday',
+  'BRITISH AIRWAYS': 'Holiday',
+  'EUROSTAR': 'Holiday',
+  'AIRBNB': 'Holiday',
+  'DISCOVER CARS': 'Holiday',
+  'WIZZ AIR': 'Holiday',
+  'WIZZ AIR HUNGARY': 'Holiday',
+  'AIRCHINA': 'Holiday',
+  'AIR CHINA': 'Holiday',
+  'DUBROVNIKPASS': 'Holiday',
+  // Personal Care
+  'BOOTS': 'Personal Care',
+  'HOLLAND & BARRETT': 'Personal Care',
+  'SPECSAVERS': 'Personal Care',
+  '92DENTAL': 'Personal Care',
+  '92 DENTAL': 'Personal Care',
+  'BRAND VS BARBER': 'Personal Care',
+  'MYPROTEIN': 'Personal Care',
+  'PHARMACYONLINE': 'Personal Care',
+  'BETTER': 'Personal Care',
+  // Hobbies
+  'STEAM': 'Hobbies',
+  'NINTENDO': 'Hobbies',
+  'SKY BET': 'Hobbies',
+  'DARK SPHERE': 'Hobbies',
+  'ELEMENT GAMES': 'Hobbies',
+  'MAGIC MADHOUSE': 'Hobbies',
+  'MAGICMADHOU': 'Hobbies',
+  'CARDTRADER': 'Hobbies',
+  'CARD MARKET': 'Hobbies',
+  'BAMBULAB': 'Hobbies',
+  'PATRIOT GAMES': 'Hobbies',
+  'REGAL GAMING': 'Hobbies',
+  'TRAVELLING MAN': 'Hobbies',
+  'WIZARDS OF THE COAST': 'Hobbies',
+  'CHAOS CARDS': 'Hobbies',
+  'CHAOSCARDS': 'Hobbies',
+  'WAYLAND GAMES': 'Hobbies',
+  'GASHAPON OFFICIAL SHOP': 'Hobbies',
+  'NAMCO': 'Hobbies',
+  'ROXY LEISURE': 'Hobbies',
+  'HOLLYWOOD BOWL': 'Hobbies',
+  'LONDON CLIMBING CENTRE': 'Hobbies',
+  'ROCK GYM PRO': 'Hobbies',
+  'DUKES MEADOWS GOLF': 'Hobbies',
+  'MOOR VIEW GOLF': 'Hobbies',
+  'ROYAL BOTANIC GARDENS': 'Hobbies',
+  'TOTTENHAM HOTSPUR': 'Hobbies',
+  'ASCOT RACECOURSE': 'Hobbies',
+  'EVENTIM APOLLO': 'Hobbies',
+  'HOBBYCRAFT': 'Hobbies',
+  'DECATHLON': 'Hobbies',
+  // Shopping
+  'AMAZON': 'Shopping',
+  'EBAY': 'Shopping',
+  'ETSY': 'Shopping',
+  'NEXT': 'Shopping',
+  'TK MAXX': 'Shopping',
+  'UNIQLO': 'Shopping',
+  'SPORTS DIRECT': 'Shopping',
+  'CARD FACTORY': 'Shopping',
+  'SCRIBBLER': 'Shopping',
+  'RYMAN': 'Shopping',
+  'WATERSTONES': 'Shopping',
+  'OXFAM': 'Shopping',
+  'THE RANGE': 'Shopping',
+  'BACK MARKET': 'Shopping',
+  'AUTOTRADER': 'Shopping',
+  'AUTO TRADER': 'Shopping',
+  'MOSS BROS': 'Shopping',
+  'SMYTHS TOYS': 'Shopping',
+  'SHARKNINJA': 'Shopping',
+  // Hobbies (TCG / gaming stores — normalized after SP prefix strip)
+  'AFK GAMING': 'Hobbies',
+  'TGC COLLECTABLES': 'Hobbies',
+  'FUNKYSHOPCARDSGAME': 'Hobbies',
+  'HULL POPS': 'Hobbies',
+  'FIRE LIGHTNING': 'Hobbies',
+  'PENDULUM GAMING': 'Hobbies',
+  'DAN SOLO TCG': 'Hobbies',
+  'MYTHIC GOBLIN': 'Hobbies',
+  'UNICORNCARD': 'Hobbies',
+  'RAINBOWHOARDER': 'Hobbies',
+  'THELOOTROOM': 'Hobbies',
+  'ZATU': 'Hobbies',
+  'CAMBRIDGE SHAKESPEARE': 'Hobbies',
+  'RICHMONDPAR': 'Hobbies',
+  'THE COFFEEWORKS': 'Eating Out',
+  // Transport extras
+  'EVRI': 'Transport',
+  'TEMPCOVER.COM': 'Transport',
+  // Shopping extras
+  'EBAYUK': 'Shopping',
+  'CTSHIRTS': 'Shopping',
+  'WARESHOP2LI': 'Shopping',
+  'BSPORTINGLI': 'Shopping',
+  'FKERRISONLI': 'Shopping',
+  'GROUPONUK_LOCAL': 'Shopping',
+  'SPORTSSHOES.COM': 'Shopping',
+  'THE ENTERTAINER': 'Shopping',
+  'IKEALIMITED': 'House',
+  'BAMBULABUKL': 'Hobbies',
+  // Eating Out extras
+  'ITALIAN CONTINENTAL': 'Eating Out',
+  // Holiday extras
+  'EUROSTAR INTERNATIONAL': 'Holiday',
+  // Trainline variant
+  'TRAINLINE TRAINLINE': 'Transport',
+  // House
+  'B&Q': 'House',
+  'SCREWFIX': 'House',
+  'IKEA': 'House',
+  'REDBRICK RENT': 'House',
+  'DEPOSIT PROTECTION': 'House',
+  'PORTLAND SELF STORAGE': 'House',
+  'TOOLSTATION': 'House',
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let S = { transactions: [], mappings: {} };
+let activeYears  = new Set();   // empty = All years
+let activeMonths = new Set();   // empty = All months (01-12)
+let activeCatFilters = new Set(); // empty = All categories
+let sortCol = 'date';
+let sortDir = -1;  // -1 = descending (newest first)
+
+let donutChart = null;
+let barChart   = null;
+let notifTimer = null;
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+function dedupeTransactions() {
+  const seen = new Set();
+  const before = S.transactions.length;
+  S.transactions = S.transactions.filter(t => {
+    const key = genId(t.date, t.rawMerchant || t.merchant, t.amount);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return before - S.transactions.length;
+}
+
+function seedMappings() {
+  let changed = false;
+  for (const [m, c] of Object.entries(DEFAULT_MAPPINGS)) {
+    if (!(m in S.mappings)) { S.mappings[m] = c; changed = true; }
+  }
+  if (changed) save();
+}
+
+function save() {
+  try { localStorage.setItem('exp_state', JSON.stringify(S)); } catch(e) {}
+}
+
+function load() {
+  try {
+    const r = localStorage.getItem('exp_state');
+    if (r) S = JSON.parse(r);
+  } catch(e) {}
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function fmt(n, dp = 2) {
+  return Number(n).toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+}
+
+function notify(msg, type = 'ok') {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = 'notif show ' + type;
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => { el.className = 'notif'; }, 3500);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function escAttr(s) {
+  return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+// MERCHANT NORMALIZATION
+// ============================================================
+const STRIP_PATTERNS = [
+  /\s+\*.*$/,                                      // * reference suffix
+  /\s+#\S+$/,                                      // #hashtag suffix
+  /\s+(LTD|LIMITED|PLC|LLC|INC|CORP|CO|UK|GB|KFT|GMBH|SL|SA)\.?$/i,
+  /\s+[A-Z]{1,2}\d{1,2}\s?\d[A-Z]{2}$/i,          // UK postcode
+  /\s+(LONDON|MANCHESTER|BIRMINGHAM|EDINBURGH|GLASGOW|BRISTOL|CARDIFF|LEEDS|SHEFFIELD|LIVERPOOL|NOTTINGHAM|NEWCASTLE|BRIGHTON|OXFORD|CAMBRIDGE|BATH|YORK|EXETER|NORWICH|READING|BELFAST|ABERDEEN|DUNDEE|HAMMERSMITH|MAIDENHEAD|WATFORD|ALTRINCHAM|HOCKLEY|ROMFORD|GALWAY|BUDAPEST|CHICAGO)$/i,
+  /\s+\d+\.\d+$/,                                   // trailing decimal numbers (e.g. 7002.5)
+  /\s+\d{3,}$/,                                    // trailing reference numbers (3+ digits)
+  /\s+[A-Z]{2}\d{4,}$/,                            // GB123456 type codes
+  /\s+[A-Z]{2,5}$/,                                // trailing short codes (AIRW, NEX, etc)
+];
+
+function normalizeMerchant(raw) {
+  if (!raw) return '';
+  let s = raw.trim().toUpperCase();
+  // Strip Amex-style "MERCHANT      CITY" location padding (3+ spaces = separator)
+  s = s.replace(/\s{3,}.+$/, '').trim();
+  // Normalize Amazon variants to single key
+  s = s.replace(/^AMZN\s*MKTP\s*(UK\s*)?/i, 'AMAZON ').trim();
+  s = s.replace(/^AMZNMKTPLACE\*?\S*\s*/i, 'AMAZON').trim();
+  s = s.replace(/^AMAZON\.CO\.UK\*\S+\s*/i, 'AMAZON').trim();
+  s = s.replace(/^AMAZON\s+MARKETPLACE\b/i, 'AMAZON').trim();
+  // Strip www. prefix
+  s = s.replace(/^WWW\./i, '');
+  // Strip processor prefixes (incl Amex SP = Square)
+  s = s.replace(/^(PAYPAL\s*\*|SQ\s*\*|SUMUP\s*\*|STRIPE\s*|SP\s+)/i, '');
+  // Strip generic PREFIX*MERCHANT pattern (e.g. "GOOGLE*GOOGLE ONE", "AIRWALXUK*BAMBULAB")
+  if (/^\S+\*\S/.test(s)) s = s.replace(/^\S+\*/, '').trim();
+  // Iterative stripping
+  let prev, passes = 0;
+  do {
+    prev = s;
+    for (const re of STRIP_PATTERNS) s = s.replace(re, '').trim();
+    passes++;
+  } while (s !== prev && passes < 5);
+  return s;
+}
+
+// ============================================================
+// DEDUPLICATION KEY  (uses rawMerchant — stable across normalization changes)
+// ============================================================
+function genId(date, rawMerchant, amount) {
+  return `${date}|${String(rawMerchant).trim().toUpperCase()}|${Math.round(Number(amount) * 100)}`;
+}
+
+// ============================================================
+// FORMAT DETECTION
+// ============================================================
+function detectFormat(headerLine) {
+  const h = (headerLine || '').toLowerCase();
+  if (h.includes('counter party') && h.includes('spending category')) return 'starling';
+  if (h.includes('transaction id') && h.includes('money out'))        return 'monzo';
+  if (h.includes('transaction date') && h.includes('debit amount') && h.includes('sort code')) return 'lloyds';
+  if (h.includes('subcategory') && h.includes('memo'))                return 'barclays';
+  if (h.includes('account name') && h.includes('account number') && h.includes('value') && !h.includes('total value')) return 'natwest';
+  const colArr = (headerLine || '').split(',').map(c => c.trim().toLowerCase());
+  if (colArr.length === 3 && colArr[0] === 'date' && colArr[1] === 'description' && colArr[2] === 'amount') return 'amex';
+  const cols = colArr.length;
+  if (cols <= 5 && h.includes('description') && h.includes('balance') && h.includes('date')) return 'hsbc';
+  // Generic fallback
+  if ((h.includes('date') || h.includes('time')) &&
+      (h.includes('description') || h.includes('name') || h.includes('narrative') || h.includes('details')) &&
+      (h.includes('amount') || h.includes('debit') || h.includes('credit'))) return 'generic';
+  return null;
+}
+
+// ============================================================
+// CSV PARSING
+// ============================================================
+function parseRows(rows, format) {
+  const out = [];
+  for (const row of rows) {
+    try {
+      const tx = parseRow(row, format);
+      if (tx) out.push(tx);
+    } catch(e) {}
+  }
+  return out;
+}
+
+function parseRow(row, format) {
+  let date, rawMerchant, amount;
+
+  if (format === 'starling') {
+    const type = (row['Type'] || '').toUpperCase();
+    if (type === 'INTERNAL_TRANSFER') return null;
+    const amt = parseFloat(row['Amount (GBP)'] || 0);
+    if (amt >= 0) return null;  // only debits (negative = money out)
+    date        = parseDate(row['Date']);
+    rawMerchant = row['Counter Party'] || '';
+    amount      = Math.abs(amt);
+
+  } else if (format === 'monzo') {
+    const type = (row['Type'] || '').toLowerCase();
+    if (type === 'pot_transfer') return null;
+    const out = parseFloat(row['Money Out'] || 0);
+    if (!out || out <= 0) return null;
+    date        = parseDate(row['Date']);
+    rawMerchant = row['Name'] || '';
+    amount      = out;
+
+  } else if (format === 'lloyds') {
+    const debit = parseFloat(row['Debit Amount'] || '');
+    if (isNaN(debit) || debit <= 0) return null;
+    date        = parseDate(row['Transaction Date']);
+    rawMerchant = row['Transaction Description'] || '';
+    amount      = debit;
+
+  } else if (format === 'barclays') {
+    const amt = parseFloat(row['Amount'] || 0);
+    if (amt >= 0) return null;
+    date        = parseDate(row['Date']);
+    rawMerchant = row['Memo'] || '';
+    amount      = Math.abs(amt);
+
+  } else if (format === 'natwest') {
+    const val = parseFloat(row['Value'] || 0);
+    if (val >= 0) return null;
+    date        = parseDate(row['Date']);
+    rawMerchant = row['Description'] || '';
+    amount      = Math.abs(val);
+
+  } else if (format === 'amex') {
+    const desc = (row['Description'] || '').toUpperCase();
+    if (desc.includes('PAYMENT RECEIVED') || desc.includes('CREDIT BALANCE')) return null;
+    const amt = parseFloat(row['Amount'] || 0);
+    if (amt <= 0) return null;
+    date        = parseDate(row['Date']);
+    rawMerchant = row['Description'] || '';
+    amount      = amt;
+
+  } else if (format === 'hsbc') {
+    const amt = parseFloat(row['Amount'] || 0);
+    if (amt >= 0) return null;
+    date        = parseDate(row['Date']);
+    rawMerchant = row['Description'] || '';
+    amount      = Math.abs(amt);
+
+  } else {
+    // generic: find columns heuristically
+    const keys = Object.keys(row);
+    const dateKey   = keys.find(k => /date|time/i.test(k));
+    const descKey   = keys.find(k => /desc|name|narr|merchant|detail/i.test(k));
+    const debitKey  = keys.find(k => /debit/i.test(k));
+    const amtKey    = keys.find(k => /^amount$/i.test(k)) || keys.find(k => /amount/i.test(k));
+
+    if (!dateKey || !descKey) return null;
+    if (debitKey) {
+      const d = parseFloat(row[debitKey] || '');
+      if (isNaN(d) || d <= 0) return null;
+      amount = d;
+    } else {
+      const a = parseFloat(row[amtKey] || 0);
+      if (a >= 0) return null;
+      amount = Math.abs(a);
+    }
+    date        = parseDate(row[dateKey]);
+    rawMerchant = row[descKey] || '';
+  }
+
+  if (!date || !rawMerchant || !amount || amount <= 0) return null;
+  const merchant = normalizeMerchant(rawMerchant);
+  if (!merchant) return null;
+  const category = lookupCategory(merchant);
+  const id = genId(date, rawMerchant, amount);
+
+  return { id, date, merchant, rawMerchant: rawMerchant.trim(), amount, category, source: format };
+}
+
+function parseDate(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  // ISO: 2024-01-15
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  // DD/MM/YYYY
+  const m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m1) return `${m1[3]}-${m1[2].padStart(2,'0')}-${m1[1].padStart(2,'0')}`;
+  // DD-MM-YYYY
+  const m2 = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})/);
+  if (m2) return `${m2[3]}-${m2[2].padStart(2,'0')}-${m2[1].padStart(2,'0')}`;
+  // MM/DD/YYYY (US — Monzo may use this)
+  const m3 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m3) {
+    // Ambiguous; treat as DD/MM/YYYY (already handled above) — only reach here for other patterns
+  }
+  // Try JS Date as last resort
+  try {
+    const d = new Date(s);
+    if (!isNaN(d)) return d.toISOString().slice(0, 10);
+  } catch(e) {}
+  return null;
+}
+
+// ============================================================
+// CATEGORY LOOKUP
+// ============================================================
+function lookupCategory(merchant) {
+  return S.mappings[merchant] || null;
+}
+
+function applyMappings() {
+  for (const tx of S.transactions) {
+    if (!tx.pinned) tx.category = lookupCategory(tx.merchant) || null;
+  }
+}
+
+function setMapping(merchant, category) {
+  if (!merchant) return;
+  S.mappings[merchant] = category;
+  applyMappings();
+  save();
+  render();
+}
+
+function setTxCategory(id, category) {
+  const tx = S.transactions.find(t => t.id === id);
+  if (!tx) return;
+  tx.category = category;
+  tx.pinned = true;
+  save();
+  renderTable();
+  renderStats();
+  renderDonut();
+}
+
+function unpinTx(id) {
+  const tx = S.transactions.find(t => t.id === id);
+  if (!tx) return;
+  tx.pinned = false;
+  tx.category = lookupCategory(tx.merchant) || null;
+  save();
+  renderTable();
+  renderStats();
+  renderDonut();
+}
+
+function handleCatChange(id, merchant, selectEl) {
+  const val = selectEl.value;
+  if (!val) return;
+  const colon = val.indexOf(':');
+  const mode = val.slice(0, colon);
+  const cat  = val.slice(colon + 1);
+  if (mode === 'tx') setTxCategory(id, cat);
+  else setMapping(merchant, cat);
+}
+
+function deleteMapping(merchant) {
+  delete S.mappings[merchant];
+  applyMappings();
+  save();
+  render();
+  renderMappingsTable();
+}
+
+// ============================================================
+// IMPORT PIPELINE
+// ============================================================
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('dragover');
+  const file = e.dataTransfer?.files?.[0];
+  if (file) readFile(file);
+}
+
+function handleFileInput(inp) {
+  const file = inp.files?.[0];
+  if (file) readFile(file);
+  inp.value = '';
+}
+
+function readFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => importCSV(e.target.result, file.name);
+  reader.readAsText(file);
+}
+
+function importCSV(text, filename) {
+  // PapaParse to get header + rows
+  const result = Papa.parse(text.trim(), { header: true, skipEmptyLines: true, transformHeader: h => h.trim() });
+  if (!result.data || result.data.length === 0) {
+    notify('No data found in file.', 'err'); return;
+  }
+
+  // Detect format from meta fields array or first line
+  const firstLine = text.split('\n')[0];
+  const format = detectFormat(firstLine);
+  if (!format) {
+    notify('Could not detect bank format. Ensure this is a CSV from Starling, Monzo, HSBC, Lloyds, Barclays, or NatWest.', 'err');
+    return;
+  }
+
+  const parsed = parseRows(result.data, format);
+  if (!parsed.length) {
+    notify('No expense transactions found.', 'err'); return;
+  }
+
+  // Dedup: build set of existing IDs
+  const existingIds = new Set(S.transactions.map(t => t.id));
+  const newTxs = parsed.filter(t => !existingIds.has(t.id));
+
+  S.transactions.push(...newTxs);
+  save();
+
+  const formatLabels = { starling:'Starling', monzo:'Monzo', lloyds:'Lloyds/Halifax', barclays:'Barclays', natwest:'NatWest', hsbc:'HSBC', amex:'Amex', generic:'Generic' };
+  const badge = document.getElementById('formatBadge');
+  badge.textContent = `${formatLabels[format] || format} detected`;
+  badge.style.display = 'inline-flex';
+  document.getElementById('csvFileName').textContent = filename;
+
+  notify(`Imported ${newTxs.length} new transaction${newTxs.length !== 1 ? 's' : ''} (${parsed.length - newTxs.length} duplicates skipped).`);
+  render();
+}
+
+// ============================================================
+// FILTERING & SORTING
+// ============================================================
+function getFilteredTx() {
+  let txs = S.transactions;
+  if (activeYears.size > 0)  txs = txs.filter(t => activeYears.has(t.date.slice(0, 4)));
+  if (activeMonths.size > 0) txs = txs.filter(t => activeMonths.has(t.date.slice(5, 7)));
+  if (activeCatFilters.size > 0) txs = txs.filter(t => activeCatFilters.has(t.category || 'Uncategorized'));
+  const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+  if (q) txs = txs.filter(t => t.merchant.toLowerCase().includes(q) || t.rawMerchant.toLowerCase().includes(q));
+  return txs.sort((a, b) => {
+    if (sortCol === 'date')     return sortDir * a.date.localeCompare(b.date);
+    if (sortCol === 'merchant') return sortDir * a.merchant.localeCompare(b.merchant);
+    if (sortCol === 'amount')   return sortDir * (a.amount - b.amount);
+    return 0;
+  });
+}
+
+function toggleYear(y) {
+  if (y === 'All') { activeYears.clear(); }
+  else {
+    if (activeYears.has(y)) activeYears.delete(y); else activeYears.add(y);
+  }
+  activeMonths.clear();
+  render();
+}
+
+function toggleMonth(m) {
+  if (m === 'All') { activeMonths.clear(); }
+  else {
+    if (activeMonths.has(m)) activeMonths.delete(m); else activeMonths.add(m);
+  }
+  render();
+}
+
+function toggleCatFilter(cat) {
+  if (cat === 'All') { activeCatFilters.clear(); }
+  else {
+    if (activeCatFilters.has(cat)) activeCatFilters.delete(cat); else activeCatFilters.add(cat);
+  }
+  render();
+}
+
+function sortBy(col) {
+  if (sortCol === col) sortDir = -sortDir;
+  else { sortCol = col; sortDir = col === 'date' ? -1 : 1; }
+  renderTable();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  renderMonthPills();
+  renderCatPills();
+  renderStats();
+  renderDonut();
+  renderBar();
+  renderTable();
+}
+
+function renderMonthPills() {
+  const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const years = [...new Set(S.transactions.map(t => t.date.slice(0, 4)))].sort().reverse();
+  const allYearsActive = activeYears.size === 0;
+  document.getElementById('yearPills').innerHTML = [
+    `<button class="pill ${allYearsActive ? 'active' : ''}" onclick="toggleYear('All')">All</button>`,
+    ...years.map(y => `<button class="pill ${activeYears.has(y) ? 'active' : ''}" onclick="toggleYear('${y}')">${y}</button>`)
+  ].join('');
+
+  const scopedTx = activeYears.size > 0 ? S.transactions.filter(t => activeYears.has(t.date.slice(0, 4))) : S.transactions;
+  const availableMonths = new Set(scopedTx.map(t => t.date.slice(5, 7)));
+  const allMonthsActive = activeMonths.size === 0;
+  document.getElementById('monthPills').innerHTML = [
+    `<button class="pill ${allMonthsActive ? 'active' : ''}" onclick="toggleMonth('All')">All</button>`,
+    ...MONTH_NAMES.map((name, i) => {
+      const mo = String(i + 1).padStart(2, '0');
+      const hasData = availableMonths.has(mo);
+      return `<button class="pill ${activeMonths.has(mo) ? 'active' : ''}" onclick="toggleMonth('${mo}')" ${hasData ? '' : 'disabled'}>${name}</button>`;
+    })
+  ].join('');
+}
+
+function renderCatPills() {
+  const allActive = activeCatFilters.size === 0;
+  const pills = [
+    `<button class="pill ${allActive ? 'active' : ''}" onclick="toggleCatFilter('All')">All</button>`,
+    ...CATEGORIES.map(c =>
+      `<button class="pill ${activeCatFilters.has(c) ? 'active' : ''}" onclick="toggleCatFilter('${c}')">${c}</button>`
+    ),
+    `<button class="pill ${activeCatFilters.has('Uncategorized') ? 'active' : ''}" onclick="toggleCatFilter('Uncategorized')">Uncategorized</button>`
+  ];
+  document.getElementById('catPills').innerHTML = pills.join('');
+}
+
+function renderStats() {
+  const txs = getFilteredTx().filter(t => t.category !== 'Excluding');
+  const total = txs.reduce((s, t) => s + t.amount, 0);
+
+  const byCat = {};
+  for (const t of txs) {
+    const c = t.category || 'Uncategorized';
+    byCat[c] = (byCat[c] || 0) + t.amount;
+  }
+  const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+
+  const monthTotals = {};
+  for (const t of S.transactions.filter(t => t.category !== 'Excluding')) {
+    const m = t.date.slice(0, 7);
+    monthTotals[m] = (monthTotals[m] || 0) + t.amount;
+  }
+  const mVals = Object.values(monthTotals);
+  const avgMonthly = mVals.length ? mVals.reduce((s, v) => s + v, 0) / mVals.length : 0;
+  const uncatCount = txs.filter(t => !t.category).length;
+
+  const cards = [
+    { label:'Total Spend',       value: txs.length ? '£' + fmt(total) : '—',       sub: txs.length + ' transactions',         accent:'blue' },
+    { label:'Top Category',      value: topCat ? topCat[0] : '—',                   sub: topCat ? '£' + fmt(topCat[1]) : '',   accent:'green' },
+    { label:'Avg Monthly Spend', value: mVals.length ? '£' + fmt(avgMonthly) : '—', sub: mVals.length + ' months of data',     accent:'gold' },
+    { label:'Uncategorized',     value: uncatCount,                                  sub: 'transactions need a category',       accent: uncatCount > 0 ? 'red' : 'teal', cls: uncatCount > 0 ? 'negative' : '' }
+  ];
+
+  document.getElementById('statsGrid').innerHTML = cards.map(c =>
+    `<div class="stat-card ${c.accent}">
+      <div class="stat-label">${c.label}</div>
+      <div class="stat-value ${c.cls || ''}">${c.value}</div>
+      <div class="stat-sub">${c.sub}</div>
+    </div>`
+  ).join('');
+}
+
+function renderDonut() {
+  const ctx = document.getElementById('donutChart').getContext('2d');
+  if (donutChart) { donutChart.destroy(); donutChart = null; }
+
+  const txs = getFilteredTx().filter(t => t.category !== 'Excluding');
+  if (!txs.length) return;
+
+  const totals = {};
+  for (const t of txs) {
+    const c = t.category || 'Uncategorized';
+    totals[c] = (totals[c] || 0) + t.amount;
+  }
+  const labels = Object.keys(totals).sort((a, b) => totals[b] - totals[a]);
+  const data   = labels.map(l => +totals[l].toFixed(2));
+  const colors = labels.map(l => CAT_COLORS[l] || '#d1d5db');
+
+  const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const yearPart = activeYears.size > 0 ? [...activeYears].sort().join(', ') : '';
+  const monthPart = activeMonths.size > 0 ? [...activeMonths].sort().map(m => MN[+m - 1]).join(', ') : '';
+  const activeLabel = [yearPart, monthPart].filter(Boolean).join(' · ') || 'All time';
+  document.getElementById('donutNote').textContent = activeLabel;
+
+  donutChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: colors.map(c => c + '99'), borderColor: colors, borderWidth: 2, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#4d9c7a', font: { size: 12 }, boxWidth: 12, padding: 12 }
+        },
+        tooltip: {
+          backgroundColor: '#fff', borderColor: '#a7f3d0', borderWidth: 1,
+          titleColor: '#064e3b', bodyColor: '#4d9c7a', padding: 10,
+          callbacks: {
+            label: c => {
+              const total = c.dataset.data.reduce((s, v) => s + v, 0);
+              return ` £${fmt(c.parsed)} (${((c.parsed / total) * 100).toFixed(1)}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderBar() {
+  const ctx = document.getElementById('barChart').getContext('2d');
+  if (barChart) { barChart.destroy(); barChart = null; }
+
+  if (!S.transactions.length) return;
+
+  const monthTotals = {};
+  for (const t of S.transactions.filter(t => t.category !== 'Excluding')) {
+    const m = t.date.slice(0, 7);
+    monthTotals[m] = (monthTotals[m] || 0) + t.amount;
+  }
+  const sortedMonths = Object.keys(monthTotals).sort();
+  const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const labels = sortedMonths.map(m => {
+    const [y, mo] = m.split('-');
+    return MONTH_NAMES[+mo - 1] + ' ' + y.slice(2);
+  });
+  const data = sortedMonths.map(m => +monthTotals[m].toFixed(2));
+
+  barChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Spend',
+        data,
+        backgroundColor: 'rgba(14,165,233,0.65)',
+        borderColor: '#0ea5e9',
+        borderWidth: 1,
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#fff', borderColor: '#a7f3d0', borderWidth: 1,
+          titleColor: '#064e3b', bodyColor: '#4d9c7a', padding: 10,
+          callbacks: { label: c => ` £${fmt(c.parsed.y)}` }
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(167,243,208,0.4)' }, ticks: { color: '#4d9c7a', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(167,243,208,0.4)' }, ticks: { color: '#4d9c7a', font: { size: 11 }, callback: v => '£' + v } }
+      }
+    }
+  });
+}
+
+function renderTable() {
+  const txs = getFilteredTx();
+  const body  = document.getElementById('txBody');
+  const foot  = document.getElementById('txFoot');
+  const empty = document.getElementById('tableEmpty');
+
+  if (!S.transactions.length) {
+    body.innerHTML = '';
+    foot.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  if (!txs.length) {
+    body.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:28px;color:var(--muted)">No transactions match the current filter.</td></tr>';
+    foot.innerHTML = '';
+    return;
+  }
+
+  body.innerHTML = txs.map(t => {
+    const catOpts = CATEGORIES.map(c => `<option value="${c}"${c===t.category?' selected':''} >${c}</option>`).join('');
+    const mapOpts = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+    const unpinBtn = t.pinned
+      ? `<button class="btn btn-xs btn-ghost" onclick="unpinTx('${escAttr(t.id)}')" title="Revert to global mapping" style="flex-shrink:0;color:var(--purple)">↩</button>`
+      : '';
+    const catCell = `<div style="display:flex;align-items:center;gap:5px">
+      <select class="cat-select${!t.category?' unset':''}${t.pinned?' pinned':''}" onchange="handleCatChange('${escAttr(t.id)}','${escAttr(t.merchant)}',this)">
+        <option value="">— assign category —</option>
+        <optgroup label="This transaction only">
+          ${CATEGORIES.map(c => `<option value="tx:${c}"${c===t.category?' selected':''} >${c}</option>`).join('')}
+        </optgroup>
+        <optgroup label="All &quot;${escHtml(t.merchant)}&quot;">
+          ${CATEGORIES.map(c => `<option value="map:${c}">${c}</option>`).join('')}
+        </optgroup>
+      </select>
+      ${unpinBtn}
+    </div>`;
+
+    const showRaw = t.rawMerchant && t.rawMerchant.toUpperCase() !== t.merchant;
+
+    return `<tr>
+      <td style="white-space:nowrap;color:var(--muted);font-size:12px">${t.date}</td>
+      <td>
+        <div style="font-weight:500">${t.merchant}</div>
+        ${showRaw ? `<div style="font-size:11px;color:var(--muted)">${t.rawMerchant}</div>` : ''}
+      </td>
+      <td style="font-weight:600;text-align:right">£${fmt(t.amount)}</td>
+      <td>${catCell}</td>
+    </tr>`;
+  }).join('');
+
+  const total = txs.reduce((s, t) => s + t.amount, 0);
+  foot.innerHTML = `<tr class="tfoot-row">
+    <td colspan="2" style="color:var(--muted);font-size:12px">${txs.length} transaction${txs.length !== 1 ? 's' : ''}</td>
+    <td style="font-weight:700;text-align:right">£${fmt(total)}</td>
+    <td></td>
+  </tr>`;
+}
+
+// ============================================================
+// MAPPINGS MODAL
+// ============================================================
+function openMappingsModal() {
+  renderMappingsTable();
+  openModal('mappingsModal');
+}
+
+function renderMappingsTable() {
+  const q = (document.getElementById('mapSearch')?.value || '').toLowerCase().trim();
+  const entries = Object.entries(S.mappings)
+    .filter(([m]) => !q || m.toLowerCase().includes(q))
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  const body  = document.getElementById('mapBody');
+  const empty = document.getElementById('mapEmpty');
+
+  if (!entries.length) {
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  body.innerHTML = entries.map(([merchant, cat]) =>
+    `<tr>
+      <td style="font-weight:500;font-size:13px">${merchant}</td>
+      <td>
+        <select class="cat-select" onchange="setMappingFromModal('${escAttr(merchant)}',this.value)">
+          ${CATEGORIES.map(c => `<option value="${c}"${c === cat ? ' selected' : ''}>${c}</option>`).join('')}
+        </select>
+      </td>
+      <td style="text-align:center">
+        <button class="btn btn-danger btn-xs" onclick="deleteMapping('${escAttr(merchant)}')" title="Remove this mapping">&times;</button>
+      </td>
+    </tr>`
+  ).join('');
+}
+
+function setMappingFromModal(merchant, category) {
+  S.mappings[merchant] = category;
+  applyMappings();
+  save();
+  render();
+}
+
+function exportMappings() {
+  const blob = new Blob([JSON.stringify(S.mappings, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'expense-mappings.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  notify('Mappings exported.');
+}
+
+function importMappings(inp) {
+  const file = inp.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error();
+      const count = Object.keys(parsed).length;
+      Object.assign(S.mappings, parsed);
+      applyMappings();
+      save();
+      render();
+      renderMappingsTable();
+      notify(`Imported ${count} mapping${count !== 1 ? 's' : ''}.`);
+    } catch(e) {
+      notify('Invalid JSON file.', 'err');
+    }
+  };
+  reader.readAsText(file);
+  inp.value = '';
+}
+
+// ============================================================
+// CLEAR DATA
+// ============================================================
+function confirmClearAll() {
+  if (!confirm('Clear all transactions? Merchant mappings will be kept.\n\nThis cannot be undone.')) return;
+  S.transactions = [];
+  activeYears.clear();
+  activeMonths.clear();
+  activeCatFilters.clear();
+  save();
+  document.getElementById('formatBadge').style.display = 'none';
+  document.getElementById('csvFileName').textContent = 'or drag & drop a CSV here';
+  render();
+  notify('All transactions cleared. Mappings retained.');
+}
+
+// ============================================================
+// AUTO-LOAD FROM STATEMENTS FOLDER
+// ============================================================
+const STATEMENT_FILES = [
+  'Statements/Amex/activity.csv',
+  'Statements/Amex/activity (1).csv',
+  'Statements/Starling Statements/StarlingStatement_2025-01.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-02.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-03.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-04.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-05.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-06.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-07.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-08.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-09.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-10.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-11.csv',
+  'Statements/Starling Statements/StarlingStatement_2025-12.csv',
+  'Statements/Starling Statements/StarlingStatement_2026-01.csv',
+  'Statements/Starling Statements/StarlingStatement_2026-02.csv',
+  'Statements/Starling Statements/StarlingStatement_2026-03.csv',
+  'Statements/Starling Statements/StarlingStatement_2026-04.csv',
+  'Statements/Starling Statements/StarlingStatement_2026-05.csv',
+  'Statements/Starling Statements/StarlingStatement_2026-06.csv',
+  'Statements/Starling Statements/StarlingStatement_2026-07.csv',
+];
+
+async function loadAllStatements() {
+  const btn = document.getElementById('loadStatementsBtn');
+  btn.disabled = true;
+  btn.textContent = 'Loading…';
+
+  let totalNew = 0, loaded = 0, failed = 0;
+
+  for (const path of STATEMENT_FILES) {
+    try {
+      const res = await fetch(path);
+      if (!res.ok) { failed++; continue; }
+      const text = await res.text();
+      const firstLine = text.split('\n')[0];
+      const format = detectFormat(firstLine);
+      if (!format) { failed++; continue; }
+      const result = Papa.parse(text.trim(), { header: true, skipEmptyLines: true, transformHeader: h => h.trim() });
+      if (!result.data?.length) { failed++; continue; }
+      const parsed = parseRows(result.data, format);
+      const existingIds = new Set(S.transactions.map(t => t.id));
+      const newTxs = parsed.filter(t => !existingIds.has(t.id));
+      S.transactions.push(...newTxs);
+      totalNew += newTxs.length;
+      loaded++;
+    } catch(e) { failed++; }
+  }
+
+  save();
+  render();
+  btn.disabled = false;
+  btn.textContent = 'Load Statements';
+
+  const msg = `Loaded ${loaded} file${loaded !== 1 ? 's' : ''} · ${totalNew} new transaction${totalNew !== 1 ? 's' : ''}${failed ? ` · ${failed} skipped` : ''}`;
+  notify(msg, totalNew > 0 ? 'ok' : 'err');
+}
+
+// ============================================================
+// KEYBOARD: ESC closes modals
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(el => el.classList.remove('open'));
+  }
+});
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ============================================================
+// INIT
+// ============================================================
+load();
+dedupeTransactions();
+save();
+seedMappings();
+render();
+</script>
+</body>
+</html>

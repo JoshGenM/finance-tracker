@@ -7,6 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root {
   --bg: #f0fdf9;
@@ -64,7 +65,6 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 
 /* ---- GRID ---- */
 .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
-.bench-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
 
 /* ---- STAT CARD ---- */
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
@@ -80,18 +80,18 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 .negative{color:var(--red)!important}
 .neutral{color:var(--muted)!important}
 
-/* ---- BENCHMARK CARD ---- */
-.bench-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
-.bench-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.bench-name{font-size:14px;font-weight:600}
-.bench-ticker{font-size:11px;padding:2px 7px;border-radius:20px;background:rgba(59,130,246,0.12);color:var(--blue)}
-.bench-rows{display:flex;flex-direction:column;gap:5px}
-.bench-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
-.bench-row-label{color:var(--muted)}
-.bench-row-val{font-weight:600;font-size:13px}
-.bench-divider{border:none;border-top:1px solid var(--border2);margin:6px 0}
-.bench-outperform{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding-top:4px}
-.bench-empty{font-size:12px;color:var(--muted);padding:8px 0;line-height:1.6}
+/* ---- S&P 500 WIDGET ---- */
+.sp500-widget{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:22px}
+.sp500-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.sp500-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);margin-bottom:6px}
+.sp500-meta{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sp500-value{font-size:28px;font-weight:700;letter-spacing:-0.5px;line-height:1}
+.sp500-badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px}
+.sp500-badge.positive{background:rgba(16,185,129,0.12);color:var(--green)}
+.sp500-badge.negative{background:rgba(220,38,38,0.12);color:var(--red)}
+.sp500-badge.neutral{background:var(--surface2);color:var(--muted)}
+.sp500-sub{font-size:11px;color:var(--muted);margin-top:5px}
+.sp500-chart-wrap{height:160px;position:relative}
 
 /* ---- CHART CARD ---- */
 .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:22px}
@@ -134,6 +134,9 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
 .badge-Bond{background:rgba(148,163,184,0.1);color:var(--muted)}
 .badge-Crypto{background:rgba(34,197,94,0.12);color:var(--green)}
 .badge-Other{background:rgba(148,163,184,0.1);color:var(--muted)}
+.badge-Gold{background:rgba(245,158,11,0.18);color:#b45309}
+.badge-Silver{background:rgba(148,163,184,0.18);color:#475569}
+.badge-Collectibles{background:rgba(239,68,68,0.12);color:var(--red)}
 
 /* ---- INLINE PRICE INPUT ---- */
 .price-wrap{display:flex;align-items:center;gap:5px}
@@ -182,7 +185,6 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
 /* ---- RESPONSIVE ---- */
 @media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:780px){
-  .bench-grid{grid-template-columns:1fr}
   .stats-grid{grid-template-columns:repeat(2,1fr)}
   .form-grid{grid-template-columns:1fr}
   .fg.span2{grid-column:span 1}
@@ -201,11 +203,16 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
     <h1>Finance Tracker <span>Personal</span></h1>
   </div>
   <div class="header-actions">
+    <nav style="display:flex;gap:4px;margin-right:8px;padding-right:12px;border-right:1px solid var(--border)">
+      <a href="index.html" style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;text-decoration:none;color:#fff;background:var(--blue);border:1px solid var(--blue)">Portfolio</a>
+      <a href="pension-planner.html" style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;text-decoration:none;color:var(--muted);border:1px solid transparent;transition:all 0.15s" onmouseover="this.style.background='var(--surface2)';this.style.borderColor='var(--border)'" onmouseout="this.style.background='';this.style.borderColor='transparent'">Pension</a>
+      <a href="../expense-tracker/index.html" style="padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;text-decoration:none;color:var(--muted);border:1px solid transparent;transition:all 0.15s" onmouseover="this.style.background='var(--surface2)';this.style.borderColor='var(--border)'" onmouseout="this.style.background='';this.style.borderColor='transparent'">Expenses</a>
+    </nav>
     <a href="pension-planner.html" class="btn btn-ghost btn-sm">&#128200; <span>Pension Planner</span></a>
     <button class="btn btn-ghost btn-sm" onclick="openModal('helpModal')" title="Help &amp; Documentation">? <span>Help</span></button>
-    <button class="btn btn-ghost btn-sm" onclick="openBenchmarkModal()">⚙ <span>Benchmarks &amp; FX</span></button>
+    <button class="btn btn-ghost btn-sm" onclick="openBenchmarkModal()">⚙ <span>FX &amp; API Key</span></button>
     <button class="btn btn-secondary btn-sm" onclick="recordSnapshot()">📸 <span>Record Snapshot</span></button>
-    <button class="btn btn-secondary btn-sm" onclick="exportXML()" title="Download portfolio as XML file">⬇ Export XML</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportExcel()" title="Save portfolio as Excel file">⬇ Save Excel</button>
     <button class="btn btn-primary" onclick="openAddModal()">+ Add Investment</button>
   </div>
 </header>
@@ -218,25 +225,41 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
     <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 3v11M5 8l5-5 5 5" stroke="#7a8faa" stroke-width="1.8" stroke-linecap="round"/><path d="M2 17h16" stroke="#7a8faa" stroke-width="1.8" stroke-linecap="round"/></svg>
     <span class="upload-label">Import portfolio from:</span>
     <select class="form-select" id="csvFormat">
+      <option value="excel">My Portfolio Excel</option>
       <option value="HL">Hargreaves Lansdown (HL)</option>
-      <option value="T212">Trading 212</option>
-      <option value="generic">Generic CSV (Name, Ticker, Shares, Price)</option>
+      <option value="T212">Trading 212 (Portfolio CSV)</option>
+      <option value="T212Activity">Trading 212 (Activity Statement CSV)</option>
+      <option value="generic">Generic CSV</option>
       <option value="IE">InvestEngine (PDF)</option>
       <option value="XML">Portfolio XML</option>
     </select>
-    <label class="btn btn-secondary btn-sm" for="csvInput" style="cursor:pointer">📂 Choose File</label>
-    <input type="file" id="csvInput" class="file-input" accept=".csv,.txt,.pdf,.xml" onchange="handleCSVUpload(this)">
-    <button class="btn btn-ghost btn-sm" onclick="loadSampleT212()">Load Sample T212</button>
+    <label class="btn btn-secondary btn-sm" for="csvInput" style="cursor:pointer">📂 Upload File</label>
+    <input type="file" id="csvInput" class="file-input" accept=".xlsx,.xls,.csv,.txt,.pdf,.xml" onchange="handleCSVUpload(this)">
+    <button class="btn btn-ghost btn-sm" onclick="downloadTemplate()" title="Download a blank Excel template to fill in">⬇ Download Template</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportExcel()" title="Download your current portfolio as an Excel file">⬇ Download Portfolio</button>
     <span class="file-name" id="csvFileName">or drag &amp; drop a file here</span>
-    <button class="btn btn-ghost btn-sm" onclick="fetchAllPrices()" title="Refresh current prices from Yahoo Finance or Alpha Vantage">↻ Refresh Prices</button>
-    <button class="btn btn-ghost btn-sm" onclick="fetchDailyValues()" title="Fetch current price + year start + month start via Alpha Vantage (requires API key in ⚙ Benchmarks & FX)">📊 Daily Values</button>
+    <button class="btn btn-ghost btn-sm" onclick="fetchAllPrices()" title="Refresh current prices via Marketstack EOD (falls back to Yahoo Finance if unavailable)">↻ Refresh Prices</button>
+    <button class="btn btn-ghost btn-sm" onclick="fetchDailyValues()" title="Fetch current price + year start + month start via Marketstack (requires API key in ⚙ Benchmarks & FX)">📊 Daily Values</button>
   </div>
 
   <!-- Stats Cards -->
   <div class="stats-grid" id="statsGrid"></div>
 
-  <!-- Benchmark Comparison Cards -->
-  <div class="bench-grid" id="benchGrid"></div>
+  <!-- S&P 500 Widget -->
+  <div class="sp500-widget">
+    <div class="sp500-head">
+      <div>
+        <div class="sp500-label">S&amp;P 500 · INDEXSP:.INX · Last 2 Years</div>
+        <div class="sp500-meta">
+          <span class="sp500-value" id="sp500Value">—</span>
+          <span class="sp500-badge neutral" id="sp500Badge">loading…</span>
+        </div>
+        <div class="sp500-sub" id="sp500Sub">Fetching data…</div>
+      </div>
+      <button class="btn btn-ghost btn-xs" onclick="refreshSP500()" title="Refresh S&amp;P 500 data" style="margin-top:2px">↻</button>
+    </div>
+    <div class="sp500-chart-wrap"><canvas id="sp500Chart"></canvas></div>
+  </div>
 
   <!-- Chart -->
   <div class="chart-card">
@@ -316,9 +339,22 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
       </div>
       <div class="fg">
         <label>Type</label>
-        <select id="f_type">
+        <select id="f_type" onchange="onTypeChange()">
           <option>Stock</option><option>ETF</option><option>Fund</option>
-          <option>Bond</option><option>Crypto</option><option>Other</option>
+          <option>Bond</option><option>Crypto</option>
+          <option value="Gold">Physical Gold</option>
+          <option value="Silver">Physical Silver</option>
+          <option value="Collectibles">Collectibles (Cards etc.)</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="fg" id="f_unit_wrap" style="display:none">
+        <label>Unit</label>
+        <select id="f_unit" onchange="document.getElementById('f_shares_label').textContent=`Quantity (${this.value}) *`">
+          <option value="grams">Grams</option>
+          <option value="sovereigns">Sovereigns</option>
+          <option value="troy oz">Troy oz</option>
+          <option value="items">Items</option>
         </select>
       </div>
       <div class="fg">
@@ -331,7 +367,7 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
         </select>
       </div>
       <div class="fg">
-        <label>Shares / Units *</label>
+        <label id="f_shares_label">Shares / Units *</label>
         <input type="number" id="f_shares" placeholder="0" step="any" min="0">
       </div>
       <div class="fg">
@@ -366,37 +402,12 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
   </div>
 </div>
 
-<!-- ===== BENCHMARK MODAL ===== -->
+<!-- ===== FX & API KEY MODAL ===== -->
 <div class="modal-overlay" id="benchModal">
-  <div class="modal modal-wide">
+  <div class="modal">
     <div class="modal-head">
-      <h2>Benchmarks &amp; FX Rates</h2>
+      <h2>FX Rates &amp; API Key</h2>
       <button class="modal-close" onclick="closeModal('benchModal')">×</button>
-    </div>
-    <div class="form-hint">Enter index values to compare your portfolio performance. Use "Auto-fetch" to pull current prices, then manually enter the Year Start and Month Start values.</div>
-
-    <!-- S&P 500 -->
-    <div class="section-head">🇺🇸 S&amp;P 500 <span style="font-size:11px;font-weight:400;color:var(--muted)">^GSPC</span></div>
-    <div class="form-grid" style="margin-bottom:20px">
-      <div class="fg"><label>Year Start (Jan 1)</label><input type="number" id="b_sp500_y" step="any" placeholder="e.g. 4700"></div>
-      <div class="fg"><label>Month Start (1st)</label><input type="number" id="b_sp500_m" step="any" placeholder="e.g. 5300"></div>
-      <div class="fg span2"><label>Current Value</label><input type="number" id="b_sp500_c" step="any" placeholder="e.g. 5500"></div>
-    </div>
-
-    <!-- FTSE 100 -->
-    <div class="section-head">🇬🇧 FTSE 100 <span style="font-size:11px;font-weight:400;color:var(--muted)">^FTSE</span></div>
-    <div class="form-grid" style="margin-bottom:20px">
-      <div class="fg"><label>Year Start (Jan 1)</label><input type="number" id="b_ftse_y" step="any" placeholder="e.g. 7600"></div>
-      <div class="fg"><label>Month Start (1st)</label><input type="number" id="b_ftse_m" step="any" placeholder="e.g. 8100"></div>
-      <div class="fg span2"><label>Current Value</label><input type="number" id="b_ftse_c" step="any" placeholder="e.g. 8300"></div>
-    </div>
-
-    <!-- MSCI World -->
-    <div class="section-head">🌍 MSCI World <span style="font-size:11px;font-weight:400;color:var(--muted)">IWDA.L</span></div>
-    <div class="form-grid" style="margin-bottom:20px">
-      <div class="fg"><label>Year Start (Jan 1)</label><input type="number" id="b_world_y" step="any" placeholder="e.g. 80"></div>
-      <div class="fg"><label>Month Start (1st)</label><input type="number" id="b_world_m" step="any" placeholder="e.g. 88"></div>
-      <div class="fg span2"><label>Current Value</label><input type="number" id="b_world_c" step="any" placeholder="e.g. 90"></div>
     </div>
 
     <!-- FX Rates -->
@@ -405,20 +416,19 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
       <div class="fg"><label>USD → GBP</label><input type="number" id="fx_usd" step="any" placeholder="e.g. 0.79"></div>
       <div class="fg"><label>EUR → GBP</label><input type="number" id="fx_eur" step="any" placeholder="e.g. 0.85"></div>
     </div>
-    <p style="font-size:11px;color:var(--muted);margin-bottom:16px">GBp (pence) is auto-converted ÷100 to GBP. Set rates above to combine multi-currency portfolios.</p>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:20px">GBp (pence) is auto-converted ÷100 to GBP. Set rates above to combine multi-currency portfolios.</p>
 
     <!-- API Key -->
-    <div class="section-head" style="margin-top:20px">🔑 Price API Key <span style="font-size:11px;font-weight:400;color:var(--muted)">(Alpha Vantage)</span></div>
+    <div class="section-head">🔑 Marketstack API Key</div>
     <div class="form-grid" style="margin-bottom:6px">
       <div class="fg span2">
-        <label>API Key <small>— free key at alphavantage.co/support/#api-key</small></label>
-        <input type="text" id="av_apikey" placeholder="e.g. ABC123XYZ456" autocomplete="off">
+        <label>API Key <small>— get a key at marketstack.com</small></label>
+        <input type="text" id="av_apikey" placeholder="e.g. 1aa219dae590a1740bc46f0e892917ae" autocomplete="off">
       </div>
     </div>
-    <p style="font-size:11px;color:var(--muted);margin-bottom:16px">When set, <strong style="color:var(--text)">↻ Refresh Prices</strong> uses Alpha Vantage instead of the Yahoo proxy. <strong style="color:var(--text)">📊 Daily Values</strong> also auto-fills Year Start &amp; Month Start for every holding in one click. Free tier: 25 req/day, 5 req/min (expect ~12s per holding).</p>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:16px">Used by <strong style="color:var(--text)">↻ Refresh Prices</strong>, <strong style="color:var(--text)">📊 Daily Values</strong>, and the S&amp;P 500 widget. Falls back to Yahoo Finance if a request fails. Free tier: 100 req/month, EOD data only.</p>
 
     <div class="form-actions">
-      <button class="btn btn-ghost" onclick="fetchBenchmarkPrices()" style="margin-right:auto">↻ Auto-fetch Current Prices</button>
       <button class="btn btn-secondary" onclick="closeModal('benchModal')">Cancel</button>
       <button class="btn btn-primary" onclick="saveBenchmarks()">Save</button>
     </div>
@@ -462,14 +472,15 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
           <th style="text-align:left;padding:6px 10px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)">Description</th>
         </tr></thead>
         <tbody>
-          <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Stock name</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">Full name of the fund or share</td></tr>
+          <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Code</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">HL stock code / ticker — imported as the ticker symbol</td></tr>
+          <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Stock</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">Full name of the fund or share (*1/*R suffixes stripped automatically)</td></tr>
           <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Units held</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">Number of units or shares</td></tr>
-          <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Price (GBp)</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">Price in <strong>pence</strong> — auto-divided by 100 to get £</td></tr>
-          <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Value (£)</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">Current market value in pounds</td></tr>
+          <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Price (pence)</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">Price in pence — current price derived from Value (£) ÷ Units for accuracy</td></tr>
+          <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Value (£)</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">Current market value in pounds — used as the authoritative price source</td></tr>
           <tr><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--blue)">Cost (£)</td><td style="padding:6px 10px;border:1px solid var(--border2);color:var(--muted)">Total amount paid — used to calculate avg cost per unit</td></tr>
         </tbody>
       </table>
-      <p style="font-size:12px;color:var(--muted);margin-top:10px">After import, set a <strong style="color:var(--text)">Ticker Symbol</strong> on each holding (via Edit) to enable automatic price refresh. HL funds often use ISIN codes — use the ETF ticker instead (e.g. <code style="background:var(--bg);padding:1px 4px;border-radius:3px">VWRL.L</code>).</p>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">The importer skips the account metadata rows at the top automatically. Type is inferred from the name: stocks, ETFs/ETCs, funds, physical gold, and physical silver are detected automatically. HL funds use an alphanumeric code (e.g. <code style="background:var(--bg);padding:1px 4px;border-radius:3px">BMJJJF9</code>) — you may want to replace it with the fund's tradeable ticker after import.</p>
       <div style="margin-top:14px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--muted)">
         📄 See <strong style="color:var(--text)">samples/hl-sample.csv</strong> for a template of the expected format.
       </div>
@@ -499,7 +510,8 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
         </div>
       </div>
       <div class="form-hint">
-        <strong>Select "Trading 212"</strong> from the format dropdown before importing. T212 exports USD-denominated stocks in USD — set your USD→GBP rate under <strong>⚙ Benchmarks &amp; FX</strong> so the portfolio total converts correctly.
+        <strong>Activity Statement PDF:</strong> Download your statement from Trading 212 → Account → History and drag it straight onto the import area — no format selection needed.<br><br>
+        <strong>Portfolio CSV:</strong> Select "Trading 212" from the format dropdown. T212 exports USD-denominated stocks in USD — set your USD→GBP rate under <strong>⚙ Benchmarks &amp; FX</strong>.
       </div>
       <div class="section-head" style="margin-top:18px">Expected CSV Columns</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px">
@@ -617,6 +629,26 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
   </div>
 </div>
 
+<!-- ===== STARTUP: UPLOAD MASTER COPY ===== -->
+<div class="modal-overlay" id="startupModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Upload Master Copy</h2>
+      <button class="modal-close" onclick="closeModal('startupModal')">×</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.6">
+      Upload your portfolio Excel file to restore your holdings, snapshots, and settings.
+    </p>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.6">
+      Select <strong style="color:var(--text)">My Portfolio Excel</strong> from the format dropdown if you exported previously with <strong style="color:var(--text)">⬇ Save Excel</strong>.
+    </p>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button class="btn btn-ghost" onclick="closeModal('startupModal')">Skip</button>
+      <button class="btn btn-primary" onclick="closeModal('startupModal');document.getElementById('csvInput').click()">📂 Upload File</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== NOTIFICATION ===== -->
 <div class="notif" id="notif"></div>
 
@@ -624,13 +656,47 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
 <script>
 // ── T212 SAMPLE DATA ──────────────────────────────────────────────
 const T212_SAMPLE_CSV = `Ticker,Name,Notes,Quantity,Average price,Currency (Price),Current price,Currency (Result),Result,Total return
-AAPL,Apple Inc,,10,145.23,USD,175.50,GBP,186.23,17.42%
-MSFT,Microsoft Corporation,,8,290.10,USD,415.30,GBP,612.14,36.16%
-VWRL,Vanguard FTSE All-World UCITS ETF,,50,98.45,GBP,105.30,GBP,342.50,6.96%
-TSLA,Tesla Inc,,5,185.60,USD,172.40,GBP,-46.63,-6.56%
-NVDA,NVIDIA Corporation,,12,52.30,USD,875.40,GBP,5832.41,1571.90%
-IWDA,iShares Core MSCI World UCITS ETF,,30,75.20,GBP,82.45,GBP,217.50,9.64%
-AMZN,Amazon.com Inc,,6,148.75,USD,185.60,GBP,145.93,22.42%`;
+ABDN,,,4.82229402,247.60,GBX,242.20,GBP,-0.26,-2.18%
+ABF,,,0.6555037,1821.50,GBX,1946.00,GBP,0.82,6.87%
+AV,,,4.73809523,630.00,GBX,627.80,GBP,-0.10,-0.33%
+AZN,,,0.12829512,13960.00,GBX,13462.00,GBP,-0.64,-3.57%
+BA,,,0.89796941,1994.50,GBX,1911.00,GBP,-0.75,-4.19%
+BAG,,,1.94779771,613.00,GBX,652.00,GBP,0.76,6.37%
+BARC,,,5.26223005,453.80,GBX,472.85,GBP,1.00,4.19%
+BATS,,,0.24812967,4812.00,GBX,4631.00,GBP,-0.45,-3.77%
+BNZL,,,0.50337268,2372.00,GBX,2538.00,GBP,0.84,7.03%
+BP,,,2.26565464,527.00,GBX,534.50,GBP,0.17,1.42%
+BRK.A,,,0.00112707,723504.31,USD,732099.70,GBP,8.18,1.35%
+BT/A,,,8.03139013,223.00,GBX,209.50,GBP,-1.08,-6.03%
+CCH,,,0.69962686,4288.00,GBX,4586.00,GBP,2.08,6.93%
+GAW,,,0.05751445,20760.00,GBX,19790.00,GBP,-0.56,-4.69%
+GLEN,,,2.04498977,586.80,GBX,588.90,GBP,0.04,0.33%
+GSK,,,0.62042088,1924.50,GBX,1984.00,GBP,0.37,3.10%
+HSBA,,,1.2884892,1390.00,GBX,1372.80,GBP,-0.22,-1.23%
+IMB,,,0.42795698,2790.00,GBX,2797.00,GBP,0.03,0.25%
+LGEN,,,10.98638203,271.70,GBX,280.70,GBP,0.99,3.32%
+LLOY,,,23.52709359,101.50,GBX,102.35,GBP,0.20,0.84%
+MNG,,,9.46417247,315.40,GBX,321.60,GBP,0.59,1.98%
+MONY,,,6.81118083,175.30,GBX,183.10,GBP,0.53,4.44%
+NG,,,2.30947775,1292.50,GBX,1209.00,GBP,-1.93,-6.46%
+NWG,,,3.00705171,595.60,GBX,614.20,GBP,0.56,3.13%
+REL,,,0.48754593,2449.00,GBX,2492.00,GBP,0.21,1.76%
+RIO,,,0.30083144,7938.00,GBX,7814.00,GBP,-0.37,-1.55%
+RKT,,,0.25518273,4679.00,GBX,4638.00,GBP,-0.10,-0.84%
+SDLF,,,1.50283196,794.50,GBX,791.00,GBP,-0.05,-0.42%
+SGE,,,1.3623916,876.40,GBX,818.40,GBP,-0.79,-6.62%
+SGLN,,,0.83140886,7153.81,GBX,6103.00,GBP,-8.74,-14.69%
+SHEL,,,0.93324996,3198.50,GBX,3220.50,GBP,0.21,0.70%
+SSE,,,0.48635437,2455.00,GBX,2400.00,GBP,-0.27,-2.26%
+SSLN,,,121.67434468,6063.42,GBX,4800.00,GBP,-1537.25,-20.84%
+TATE,,,2.39182692,499.20,GBX,565.00,GBP,1.57,13.15%
+TRIG,,,16.57458563,72.40,GBX,74.10,GBP,0.28,2.33%
+TSCO,,,3.91817982,457.10,GBX,473.00,GBP,0.62,3.46%
+UKW,,,162.81721522,124.97,GBX,103.50,GBP,-34.94,-17.17%
+ULVR,,,0.14076868,4241.00,GBX,4386.00,GBP,0.20,3.35%
+UU,,,0.86209386,1385.00,GBX,1314.00,GBP,-0.61,-5.11%
+VFEG,,,1.27596924,62.05,GBP,64.99,GBP,3.75,4.74%
+VUAG,,,0.27731178,97.83,GBP,107.02,GBP,2.55,9.40%`;
 
 // ── STATE ─────────────────────────────────────────────────────────
 let S = {
@@ -642,7 +708,7 @@ let S = {
     world:  { name:'MSCI World', yearStart:0, monthStart:0, current:0 }
   },
   fx: { USD:0.79, EUR:0.85 },
-  apiKey: ''
+  apiKey: '1aa219dae590a1740bc46f0e892917ae'
 };
 
 let activeFilter = 'All';
@@ -651,18 +717,9 @@ let editingId = null;
 let chart = null;
 let activeTab = 'history';
 
-// ── STORAGE ───────────────────────────────────────────────────────
-function save() { try { localStorage.setItem('ft2_state', JSON.stringify(S)); } catch(e){} }
-function load() {
-  try {
-    const raw = localStorage.getItem('ft2_state');
-    if (raw) {
-      const d = JSON.parse(raw);
-      S = { ...S, ...d };
-      if (!S.fx) S.fx = { USD:0.79, EUR:0.85 };
-    }
-  } catch(e) {}
-}
+// ── STORAGE (no persistence — data lives in uploaded Excel file) ───
+function save() {}
+function load() {}
 
 // ── XML EXPORT ────────────────────────────────────────────────────
 function exportXML() {
@@ -806,12 +863,12 @@ function pct(n) { if (n==null||isNaN(n)) return '—'; return (n>=0?'+':'') + n.
 function cc(n) { if (n==null||isNaN(n)||n===0) return 'neutral'; return n>0?'positive':'negative'; }
 function fxToGBP(amount, ccy) {
   if (ccy === 'GBP') return amount;
-  if (ccy === 'GBp') return amount / 100;
+  if (ccy === 'GBp' || ccy === 'GBX') return amount / 100;
   if (ccy === 'USD') return amount * (S.fx.USD || 0.79);
   if (ccy === 'EUR') return amount * (S.fx.EUR || 0.85);
   return amount;
 }
-function ccySymbol(c) { return {GBP:'£',USD:'$',EUR:'€',GBp:'p'}[c]||c+' '; }
+function ccySymbol(c) { return {GBP:'£',USD:'$',EUR:'€',GBp:'p',GBX:'p'}[c]||c+' '; }
 
 // ── CALCULATIONS ──────────────────────────────────────────────────
 function calcH(h) {
@@ -873,42 +930,100 @@ function renderStats() {
     </div>`).join('');
 }
 
-// ── RENDER BENCHMARKS ─────────────────────────────────────────────
-function renderBenchmarks() {
-  const p = calcPortfolio();
-  const keys = ['sp500','ftse100','world'];
-  const flags = {sp500:'🇺🇸',ftse100:'🇬🇧',world:'🌍'};
-  const tickers = {sp500:'^GSPC',ftse100:'^FTSE',world:'IWDA.L'};
+// ── S&P 500 WIDGET ────────────────────────────────────────────────
+let sp500Chart = null;
 
-  document.getElementById('benchGrid').innerHTML = keys.map(k=>{
-    const b = S.benchmarks[k];
-    const bp = bPct(b);
-    const ytdDiff    = (p.ytd!=null && bp.ytd!=null)     ? p.ytd-bp.ytd       : null;
-    const monthDiff  = (p.monthly!=null && bp.monthly!=null) ? p.monthly-bp.monthly : null;
-    const hasData = b.current > 0;
+async function fetchSP500History() {
+  const today = new Date();
+  const from  = new Date(today); from.setFullYear(from.getFullYear() - 2);
+  const dateFrom = from.toISOString().slice(0, 10);
+  const dateTo   = today.toISOString().slice(0, 10);
+  try {
+    const url = `https://api.marketstack.com/v1/eod?access_key=${encodeURIComponent(S.apiKey)}&symbols=INDEXSP:.INX&date_from=${dateFrom}&date_to=${dateTo}&sort=ASC&limit=600`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    const d = await r.json();
+    if (d?.data?.length) return d.data;
+  } catch {}
+  return null;
+}
 
-    return `<div class="bench-card">
-      <div class="bench-top">
-        <span class="bench-name">${flags[k]} ${b.name}</span>
-        <span class="bench-ticker">${tickers[k]}</span>
-      </div>
-      ${hasData ? `
-      <div class="bench-rows">
-        <div class="bench-row"><span class="bench-row-label">Index YTD</span><span class="bench-row-val ${cc(bp.ytd)}">${pct(bp.ytd)}</span></div>
-        <div class="bench-row"><span class="bench-row-label">Index Monthly</span><span class="bench-row-val ${cc(bp.monthly)}">${pct(bp.monthly)}</span></div>
-        <div class="bench-row"><span class="bench-row-label">My Portfolio YTD</span><span class="bench-row-val ${cc(p.ytd)}">${pct(p.ytd)}</span></div>
-        <hr class="bench-divider">
-        <div class="bench-outperform">
-          <span class="bench-row-label" style="font-weight:600">YTD vs Index</span>
-          <span class="bench-row-val ${cc(ytdDiff)}" style="font-size:14px">${ytdDiff!=null?(ytdDiff>=0?'▲ ':'▼ ')+pct(ytdDiff):'—'}</span>
-        </div>
-        <div class="bench-outperform">
-          <span class="bench-row-label" style="font-weight:600">Month vs Index</span>
-          <span class="bench-row-val ${cc(monthDiff)}">${monthDiff!=null?(monthDiff>=0?'▲ ':'▼ ')+pct(monthDiff):'—'}</span>
-        </div>
-      </div>` : `<div class="bench-empty">Click <strong>⚙ Benchmarks &amp; FX</strong> to enter index values and see how your portfolio compares.</div>`}
-    </div>`;
-  }).join('');
+function renderSP500Widget(data) {
+  if (!data || !data.length) {
+    document.getElementById('sp500Value').textContent = '—';
+    document.getElementById('sp500Badge').textContent = 'unavailable';
+    document.getElementById('sp500Badge').className = 'sp500-badge neutral';
+    document.getElementById('sp500Sub').textContent = 'Could not load data — check API key or try refreshing.';
+    return;
+  }
+
+  const latest   = data[data.length - 1];
+  const latestClose = latest.close;
+  const latestDate  = latest.date.slice(0, 10);
+
+  // Month change: find closest entry ~30 days ago
+  const cutoff = new Date(latest.date);
+  cutoff.setDate(cutoff.getDate() - 30);
+  const cutStr = cutoff.toISOString().slice(0, 10);
+  let monthEntry = data[0];
+  for (const e of data) { if (e.date.slice(0,10) <= cutStr) monthEntry = e; else break; }
+  const monthChg    = monthEntry ? ((latestClose - monthEntry.close) / monthEntry.close) * 100 : null;
+
+  // Auto-populate S.benchmarks.sp500 for the comparison chart
+  const yearStr  = `${new Date().getFullYear()}-01-01`;
+  const monthStr = `${new Date().getFullYear()}-${String(new Date().getMonth()+1).padStart(2,'0')}-01`;
+  const yearEntry  = data.find(e => e.date >= yearStr)  || data[0];
+  const mthEntry   = data.find(e => e.date >= monthStr) || data[0];
+  S.benchmarks.sp500 = {
+    name: 'S&P 500',
+    current:    latestClose,
+    yearStart:  yearEntry?.close  || 0,
+    monthStart: mthEntry?.close   || 0
+  };
+
+  // Update DOM
+  document.getElementById('sp500Value').textContent = latestClose.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const badgeEl = document.getElementById('sp500Badge');
+  if (monthChg != null) {
+    badgeEl.textContent = (monthChg >= 0 ? '+' : '') + monthChg.toFixed(2) + '% past month';
+    badgeEl.className = 'sp500-badge ' + (monthChg >= 0 ? 'positive' : 'negative');
+  } else {
+    badgeEl.textContent = '—'; badgeEl.className = 'sp500-badge neutral';
+  }
+  document.getElementById('sp500Sub').textContent = `Latest close: ${latestDate} · ${data.length} trading days`;
+
+  // Chart
+  const ctx = document.getElementById('sp500Chart').getContext('2d');
+  if (sp500Chart) { sp500Chart.destroy(); sp500Chart = null; }
+  const labels = data.map(e => e.date.slice(0, 10));
+  const closes = data.map(e => e.close);
+  const grad = ctx.createLinearGradient(0, 0, 0, 160);
+  grad.addColorStop(0, 'rgba(14,165,233,0.18)');
+  grad.addColorStop(1, 'rgba(14,165,233,0)');
+  sp500Chart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{ data: closes, borderColor: '#0ea5e9', borderWidth: 2, backgroundColor: grad, fill: true, tension: 0.3, pointRadius: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: '#fff', borderColor: '#a7f3d0', borderWidth: 1, titleColor: '#064e3b', bodyColor: '#4d9c7a',
+          callbacks: { label: c => c.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#4d9c7a', font: { size: 10 }, maxTicksLimit: 8 } },
+        y: { grid: { color: 'rgba(167,243,208,0.5)' }, ticks: { color: '#4d9c7a', font: { size: 10 }, callback: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) } }
+      }
+    }
+  });
+}
+
+async function refreshSP500() {
+  const btn = document.querySelector('[onclick="refreshSP500()"]');
+  if (btn) btn.textContent = '…';
+  const data = await fetchSP500History();
+  renderSP500Widget(data);
+  if (btn) btn.textContent = '↻';
 }
 
 // ── RENDER TABLE ──────────────────────────────────────────────────
@@ -951,7 +1066,7 @@ function renderTable() {
         ${h.ticker?`<div style="font-size:11px;color:var(--muted)">${h.ticker}</div>`:''}
       </td>
       <td><span class="badge badge-${h.type}">${h.type}</span></td>
-      <td>${fmt(h.shares, h.shares%1===0?0:4)}</td>
+      <td>${fmt(h.shares, h.shares%1===0?0:4)}${h.unit?`<span style="font-size:10px;color:var(--muted);margin-left:3px">${h.unit}</span>`:''}</td>
       <td>${sym}${fmt(h.avgCost)}</td>
       <td>
         <div class="price-wrap">
@@ -1063,27 +1178,23 @@ function renderHistoryChart(ctx) {
 }
 
 function renderComparisonChart(ctx) {
-  document.getElementById('chartNote').textContent = 'Comparison of YTD and Month-to-Date returns (%).';
-  const p = calcPortfolio();
-  const sp=bPct(S.benchmarks.sp500), ft=bPct(S.benchmarks.ftse100), wo=bPct(S.benchmarks.world);
-
-  chart = new Chart(ctx,{
-    type:'bar',
-    data:{
-      labels:['YTD Return','Monthly Return'],
-      datasets:[
-        { label:'My Portfolio', data:[p.ytd,p.monthly], backgroundColor:'rgba(16,185,129,0.75)', borderColor:'#10b981', borderWidth:1, borderRadius:6 },
-        { label:'S&P 500',      data:[sp.ytd,sp.monthly], backgroundColor:'rgba(245,158,11,0.65)', borderColor:'#f59e0b', borderWidth:1, borderRadius:6 },
-        { label:'FTSE 100',     data:[ft.ytd,ft.monthly], backgroundColor:'rgba(168,85,247,0.65)', borderColor:'#a855f7', borderWidth:1, borderRadius:6 },
-        { label:'MSCI World',   data:[wo.ytd,wo.monthly], backgroundColor:'rgba(34,197,94,0.65)',  borderColor:'#22c55e', borderWidth:1, borderRadius:6 }
+  document.getElementById('chartNote').textContent = 'YTD and Month-to-Date returns (%) vs S&P 500 (auto-fetched).';
+  const p  = calcPortfolio();
+  const sp = bPct(S.benchmarks.sp500);
+  chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['YTD Return', 'Monthly Return'],
+      datasets: [
+        { label: 'My Portfolio', data: [p.ytd, p.monthly],   backgroundColor: 'rgba(16,185,129,0.75)', borderColor: '#10b981', borderWidth: 1, borderRadius: 6 },
+        { label: 'S&P 500',      data: [sp.ytd, sp.monthly], backgroundColor: 'rgba(14,165,233,0.65)', borderColor: '#0ea5e9', borderWidth: 1, borderRadius: 6 }
       ]
     },
-    options:{
+    options: {
       ...baseChartOpts(),
-      plugins:{
-        ...baseChartOpts().plugins,
-        tooltip:{ ...baseChartOpts().plugins.tooltip,
-          callbacks:{ label: c=>`${c.dataset.label}: ${c.parsed.y!=null?c.parsed.y.toFixed(2)+'%':'No data'}` }
+      plugins: { ...baseChartOpts().plugins,
+        tooltip: { ...baseChartOpts().plugins.tooltip,
+          callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y != null ? c.parsed.y.toFixed(2) + '%' : 'No data'}` }
         }
       }
     }
@@ -1124,9 +1235,13 @@ function importCSV(results, fmt) {
 }
 
 function detectCSVFormat(text) {
-  const header = text.split('\n')[0].toLowerCase();
+  const lines = text.split('\n');
+  const header = lines[0].toLowerCase();
   if (header.includes('average price') && header.includes('currency (price)')) return 'T212';
-  if (header.includes('units held') || header.includes('price (gbp)') || header.includes('price (p)')) return 'HL';
+  if (header.includes('instrument') && header.includes('isin') && header.includes('average price')) return 'T212Activity';
+  if (header.includes('units held') || header.includes('price (gbp)') || header.includes('price (p)') || header.includes('price (pence)')) return 'HL';
+  if (/hl\s+(lifetime|stocks|shares|isa|sipp)/i.test(header) ||
+      lines.some(l => /^"?Code"?,.*"?Stock"?,.*"?Units held"?/i.test(l.trim()))) return 'HL';
   if (header.includes('avg cost') || header.includes('purchase price')) return 'generic';
   return null;
 }
@@ -1135,26 +1250,32 @@ function handleCSVUpload(inp) {
   const file = inp.files ? inp.files[0] : inp;
   if (!file) return;
   document.getElementById('csvFileName').textContent = file.name;
-  if (file.name.toLowerCase().endsWith('.pdf')) {
+  const ext = file.name.toLowerCase().split('.').pop();
+  if (ext === 'pdf') {
     handlePDFUpload(file);
     if (inp.value !== undefined) inp.value = '';
     return;
   }
-  if (file.name.toLowerCase().endsWith('.xml')) {
+  if (ext === 'xml') {
     const r = new FileReader();
     r.onload = e => { importXML(e.target.result); if (inp.value !== undefined) inp.value = ''; };
     r.readAsText(file);
     return;
   }
+  if (ext === 'xlsx' || ext === 'xls') {
+    importExcel(file).then(()=>{ if (inp.value !== undefined) inp.value = ''; });
+    return;
+  }
   const reader = new FileReader();
   reader.onload = e => {
-    const text = e.target.result;
+    let text = e.target.result;
     const fmt = detectCSVFormat(text) || document.getElementById('csvFormat').value;
     document.getElementById('csvFormat').value = fmt;
-    try {
-      localStorage.setItem('ft2_csv_cache', JSON.stringify({ fmt, csv: text, ts: Date.now() }));
-      renderReloadButton();
-    } catch {}
+    if (fmt === 'HL') {
+      const lines = text.split('\n');
+      const hi = lines.findIndex(l => /^"?Code"?,/i.test(l.trim()));
+      if (hi > 0) text = lines.slice(hi).join('\n');
+    }
     Papa.parse(text, {
       header:true, skipEmptyLines:true,
       complete(res) { importCSV(res, fmt); if (inp.value!==undefined) inp.value=''; },
@@ -1172,166 +1293,243 @@ function loadSampleT212() {
   });
 }
 
-function reloadCachedCSV() {
-  try {
-    const cached = JSON.parse(localStorage.getItem('ft2_csv_cache'));
-    if (!cached) return;
-    Papa.parse(cached.csv, {
-      header:true, skipEmptyLines:true,
-      complete(res) { importCSV(res, cached.fmt); }
-    });
-  } catch {}
+// ── EXCEL IMPORT / EXPORT ─────────────────────────────────────────
+function downloadTemplate() {
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['Name', 'Ticker', 'Type', 'Shares', 'Avg Cost Per Share', 'Currency', 'Notes'],
+    ['Apple Inc', 'AAPL', 'Stock', 10, 185.00, 'USD', ''],
+    ['Vanguard FTSE All-World', 'VWRL.L', 'ETF', 50, 92.00, 'GBp', ''],
+    ['HSBC Holdings', 'HSBA.L', 'Stock', 100, 5.80, 'GBp', ''],
+  ]);
+  ws['!cols'] = [28,12,8,8,20,10,30].map(wch=>({wch}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Portfolio');
+  XLSX.writeFile(wb, 'portfolio-template.xlsx');
+  notify('Template downloaded — fill it in and upload to import.');
 }
 
-function renderReloadButton() {
-  const existing = document.getElementById('reloadCacheBtn');
-  if (existing) existing.remove();
-  try {
-    const cached = JSON.parse(localStorage.getItem('ft2_csv_cache'));
-    if (!cached) return;
-    const d = new Date(cached.ts);
-    const label = `↺ Reload ${cached.fmt} (${d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'})})`;
-    const btn = document.createElement('button');
-    btn.id = 'reloadCacheBtn';
-    btn.className = 'btn btn-ghost btn-sm';
-    btn.textContent = label;
-    btn.onclick = reloadCachedCSV;
-    document.getElementById('dropZone').appendChild(btn);
-  } catch {}
+async function importExcel(file) {
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf);
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+  let ok = 0, skip = 0;
+  rows.forEach(row => {
+    try {
+      const get = (...keys) => { for (const k of keys) { const v = row[k] ?? row[k.toLowerCase()]; if (v !== '' && v != null) return String(v).trim(); } return ''; };
+      const name = get('Name', 'Stock', 'Security');
+      if (!name) { skip++; return; }
+      const ticker   = get('Ticker', 'Symbol', 'ISIN');
+      const type     = get('Type', 'Asset Type') || 'Stock';
+      const shares   = parseFloat(get('Shares', 'Units', 'Quantity')) || 0;
+      const avgCost  = parseFloat(get('Avg Cost Per Share', 'Avg Cost', 'Purchase Price', 'Price')) || 0;
+      const currency = (get('Currency') || 'GBP').toUpperCase();
+      const cp       = parseFloat(get('Current Price')) || undefined;
+      const ys       = parseFloat(get('Year Start Price')) || undefined;
+      const ms       = parseFloat(get('Month Start Price')) || undefined;
+      const notes    = get('Notes');
+      if (!shares) { skip++; return; }
+      const h = { name, ticker, type, currency, shares, avgCost, notes,
+                  yearStart: ys || 0, monthStart: ms || 0,
+                  ...(cp !== undefined ? { currentPrice: cp } : {}) };
+      const existing = S.holdings.find(x => x.name.toLowerCase() === h.name.toLowerCase());
+      if (existing) { Object.assign(existing, h); ok++; }
+      else { S.holdings.push({ id: uid(), source: 'excel', ...h }); ok++; }
+    } catch { skip++; }
+  });
+  render();
+  notify(`Imported ${ok} holding${ok !== 1 ? 's' : ''}${skip ? `, ${skip} skipped` : ''}`);
+  const withTickers = S.holdings.filter(h => h.ticker);
+  if (withTickers.length) { notify('Fetching live prices…'); fetchAllPrices(); }
+}
+
+function exportExcel() {
+  const headers = ['Name','Ticker','Type','Shares','Avg Cost Per Share','Currency','Current Price','Year Start Price','Month Start Price','Notes'];
+  const rows = S.holdings.map(h => [
+    h.name, h.ticker||'', h.type||'Stock', h.shares, h.avgCost,
+    h.currency||'GBP', h.currentPrice||'', h.yearStart||'', h.monthStart||'', h.notes||''
+  ]);
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  ws['!cols'] = [28,12,8,8,20,10,14,16,18,30].map(wch=>({wch}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Portfolio');
+  XLSX.writeFile(wb, `portfolio-${new Date().toISOString().slice(0,10)}.xlsx`);
+  notify('Portfolio saved as Excel file.');
+}
+
+function exportCSV() {
+  if (!S.holdings.length) { notify('No holdings to export.', 'err'); return; }
+  const headers = ['Name','Ticker','Type','Shares','Avg Cost Per Share','Currency','Current Price','Year Start Price','Month Start Price','Notes'];
+  const rows = S.holdings.map(h => [
+    h.name, h.ticker||'', h.type||'Stock', h.shares, h.avgCost,
+    h.currency||'GBP', h.currentPrice||'', h.yearStart||'', h.monthStart||'', h.notes||''
+  ]);
+  const esc = v => { const s = String(v??''); return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+  const csv = [headers, ...rows].map(r => r.map(esc).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `portfolio-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  notify('Portfolio exported — re-import with "Generic CSV" selected.');
 }
 
 function parseRow(row, fmt) {
   if (fmt==='HL') {
-    const name = row['Stock name']||row['Name']||'';
-    if (!name||/total|cash/i.test(name)) return null;
+    const rawName = row['Stock']||row['Stock name']||row['Name']||'';
+    const name = rawName.replace(/\s*\*[1R]\b/g,'').replace(/\s{2,}/g,' ').trim();
+    if (!name||/^total/i.test(name)) return null;
+    const ticker = (row['Code']||'').replace(/['"]/g,'').trim();
     const shares = parseFloat((row['Units held']||'0').replace(/,/g,''));
     if (!shares) return null;
-    const priceGBp = parseFloat((row['Price (GBp)']||row['Price (p)']||'0').replace(/[,£p]/g,''));
-    const rawCost  = (row['Cost (£)']||row['Cost']||'0').replace(/[,£]/g,'');
-    const rawVal   = (row['Value (£)']||row['Value']||'0').replace(/[,£]/g,'');
+    const hlCol = (word) => { const k = Object.keys(row).find(k => k.toLowerCase().startsWith(word.toLowerCase())); return k ? (row[k]||'') : ''; };
+    const rawCost = (row['Cost (£)']||hlCol('Cost')||'0').replace(/[,£"]/g,'');
+    const rawVal  = (row['Value (£)']||hlCol('Value')||'0').replace(/[,£"]/g,'');
     const totalCost = parseFloat(rawCost)||0;
     const totalVal  = parseFloat(rawVal)||0;
     const avgCost = totalCost>0 ? totalCost/shares : (totalVal/shares);
-    const cp = priceGBp>0 ? priceGBp/100 : (totalVal>0 ? totalVal/shares : avgCost);
-    return { name, ticker:'', type:'Fund', currency:'GBP', shares, avgCost, currentPrice:cp, yearStart:0, monthStart:0, addedDate:'', notes:'' };
+    const cp = totalVal>0 ? totalVal/shares : avgCost;
+    let type = 'Stock';
+    if (/physical gold/i.test(name)) type = 'Gold';
+    else if (/physical silver/i.test(name)) type = 'Silver';
+    else if (/\betf\b|\betc\b/i.test(name)) type = 'ETF';
+    else if (/\bfund\b|\bindex\b|\binvestment trust\b/i.test(name)) type = 'Fund';
+    return { name, ticker, type, currency:'GBP', shares, avgCost, currentPrice:cp, yearStart:0, monthStart:0, addedDate:'', notes:'' };
   }
   if (fmt==='T212') {
-    const name = row['Name']||row['Ticker']||'';
-    if (!name) return null;
     const ticker   = row['Ticker']||'';
+    const name     = row['Name']||ticker||'';
+    if (!name) return null;
     const shares   = parseFloat((row['Quantity']||'0').replace(/,/g,''));
     if (!shares) return null;
     const currency = row['Currency (Price)']||'GBP';
     const avgCost  = parseFloat((row['Average price']||'0').replace(/,/g,''));
     const cp       = parseFloat((row['Current price']||avgCost||'0').replace(/,/g,''));
-    return { name, ticker, type:'Stock', currency, shares, avgCost, currentPrice:cp, yearStart:0, monthStart:0, addedDate:'', notes:row['Notes']||'' };
+    const nameOrTicker = (name + ' ' + ticker).toLowerCase();
+    let type = 'Stock';
+    if (/\betf\b|\betc\b|\bucits\b/i.test(nameOrTicker)) type = 'ETF';
+    else if (/\bgold\b|\bsilver\b|\bplatinum\b/i.test(nameOrTicker)) type = 'ETF';
+    else if (/\bfund\b|\bindex\b/i.test(nameOrTicker)) type = 'Fund';
+    else if (/\binvestment trust\b|\bvct\b/i.test(nameOrTicker)) type = 'Fund';
+    else if (/^(VUAG|VUKG|VFEG|VWRL|IWDA|SWDA|SGLN|SSLN|CNX1|IGL5|ITWN|MINV|VUSA|VHYL|IGLN|INRG|RBTX|WNRG|HMWO|HMCX|HPRD|HSBA)$/.test(ticker)) type = 'ETF';
+    else if (/^(UKW|TRIG|BSIF|NESF|GRID|BBOX|SUPR|AIRE|CREI|SREI)$/.test(ticker)) type = 'Fund';
+    return { name, ticker, type, currency, shares, avgCost, currentPrice:cp, yearStart:0, monthStart:0, addedDate:'', notes:row['Notes']||'' };
+  }
+  if (fmt==='T212Activity') {
+    // T212 activity statement open-positions CSV: INSTRUMENT,ISIN,INSTRUMENT CURRENCY,QUANTITY,AVERAGE PRICE,PRICE,...,VALUE (GBP)
+    const ticker   = (row['INSTRUMENT']||row['Instrument']||'').trim();
+    if (!ticker) return null;
+    const shares   = parseFloat((row['QUANTITY']||row['Quantity']||'0').replace(/,/g,''));
+    if (!shares) return null;
+    const currency = row['INSTRUMENT CURRENCY']||row['Instrument currency']||'GBP';
+    const avgCost  = parseFloat((row['AVERAGE PRICE']||row['Average price']||'0').replace(/,/g,''));
+    const cp       = parseFloat((row['PRICE']||row['Price']||avgCost||'0').replace(/,/g,''));
+    const isin     = row['ISIN']||row['Isin']||'';
+    const etfSet   = new Set(['VUAG','VUKG','VFEG','VWRL','IWDA','SWDA','SGLN','SSLN','CNX1','IGL5','ITWN','MINV','VUSA','VHYL','IGLN','INRG','RBTX','WNRG','HMWO','HMCX','HPRD']);
+    const fundSet  = new Set(['UKW','TRIG','BSIF','NESF','GRID','BBOX','SUPR','AIRE','CREI','SREI']);
+    let type = 'Stock';
+    if (etfSet.has(ticker)) type = 'ETF';
+    else if (fundSet.has(ticker)) type = 'Fund';
+    return { name: ticker, ticker, type, currency, shares, avgCost, currentPrice: cp, yearStart: 0, monthStart: 0, addedDate: '', notes: isin ? `T212 | ${isin}` : '' };
   }
   if (fmt==='generic') {
     const name = row['Name']||row['name']||row['Stock']||'';
     if (!name) return null;
-    const ticker  = row['Ticker']||row['ticker']||row['Symbol']||'';
-    const shares  = parseFloat(row['Shares']||row['Units']||row['Quantity']||'0');
-    const avgCost = parseFloat(row['Avg Cost']||row['Purchase Price']||row['Price']||'0');
-    const cp      = parseFloat(row['Current Price']||row['Current']||avgCost||'0');
-    const ccy     = row['Currency']||'GBP';
+    const ticker     = row['Ticker']||row['ticker']||row['Symbol']||'';
+    const shares     = parseFloat(row['Shares']||row['Units']||row['Quantity']||'0');
+    const avgCost    = parseFloat(row['Avg Cost Per Share']||row['Avg Cost']||row['Purchase Price']||row['Price']||'0');
+    const cp         = parseFloat(row['Current Price']||row['Current']||avgCost||'0');
+    const ccy        = row['Currency']||'GBP';
+    const type       = row['Type']||row['Asset Type']||'Stock';
+    const yearStart  = parseFloat(row['Year Start Price']||'0')||0;
+    const monthStart = parseFloat(row['Month Start Price']||'0')||0;
+    const notes      = row['Notes']||'';
     if (!shares) return null;
-    return { name, ticker, type:'Stock', currency:ccy, shares, avgCost, currentPrice:cp, yearStart:0, monthStart:0, addedDate:'', notes:'' };
+    return { name, ticker, type, currency:ccy, shares, avgCost, currentPrice:cp, yearStart, monthStart, addedDate:'', notes };
   }
   return null;
 }
 
 // ── PRICE FETCH ───────────────────────────────────────────────────
-async function fetchYahoo(ticker) {
-  if (S.apiKey) {
-    const p = await fetchAlphaVantage(ticker);
-    if (p !== null) return p;
-  }
+async function fetchMarketstack(ticker) {
   try {
-    const url = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(ticker)}`;
-    const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-    const r = await fetch(proxy,{signal:AbortSignal.timeout(8000)});
+    const url = `https://api.marketstack.com/v1/eod/latest?access_key=${encodeURIComponent(S.apiKey)}&symbols=${encodeURIComponent(ticker)}`;
+    const r = await fetch(url, {signal: AbortSignal.timeout(10000)});
     const d = await r.json();
-    return d?.quoteResponse?.result?.[0]?.regularMarketPrice??null;
-  } catch { return null; }
-}
-
-async function fetchAlphaVantage(ticker) {
-  const avTicker = ticker.replace(/\.L$/i, '.LON');
-  try {
-    const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(avTicker)}&apikey=${S.apiKey}`;
-    const r = await fetch(url,{signal:AbortSignal.timeout(10000)});
-    const d = await r.json();
-    const price = parseFloat(d?.['Global Quote']?.['05. price']);
+    const price = parseFloat(d?.data?.[0]?.close);
     return isNaN(price) ? null : price;
   } catch { return null; }
 }
 
-async function fetchTimeSeries(ticker) {
-  const avTicker = ticker.replace(/\.L$/i, '.LON');
+async function fetchMarketstackSeries(ticker) {
+  const now = new Date();
+  const yearStr  = `${now.getFullYear()}-01-01`;
+  const monthStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
+  const today    = now.toISOString().slice(0, 10);
   try {
-    const url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${encodeURIComponent(avTicker)}&outputsize=compact&apikey=${S.apiKey}`;
-    const r = await fetch(url,{signal:AbortSignal.timeout(15000)});
+    const url = `https://api.marketstack.com/v1/eod?access_key=${encodeURIComponent(S.apiKey)}&symbols=${encodeURIComponent(ticker)}&date_from=${yearStr}&date_to=${today}&sort=ASC&limit=100`;
+    const r = await fetch(url, {signal: AbortSignal.timeout(15000)});
     const d = await r.json();
-    const series = d['Time Series (Daily)'];
-    if (!series) return null;
-    const datesAsc = Object.keys(series).sort();
-    const current = parseFloat(series[datesAsc[datesAsc.length-1]]['4. close']);
-    const now = new Date();
-    const yearStr  = `${now.getFullYear()}-01-01`;
-    const monthStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`;
-    const yearDate  = datesAsc.find(d => d >= yearStr);
-    const monthDate = datesAsc.find(d => d >= monthStr);
-    const yearStart  = yearDate  ? parseFloat(series[yearDate]['4. close'])  : 0;
-    const monthStart = monthDate ? parseFloat(series[monthDate]['4. close']) : 0;
+    const data = d?.data;
+    if (!data?.length) return null;
+    const current    = parseFloat(data[data.length - 1].close);
+    const yearEntry  = data[0];
+    const monthEntry = data.find(e => e.date >= monthStr);
+    const yearStart  = yearEntry  ? parseFloat(yearEntry.close)  : 0;
+    const monthStart = monthEntry ? parseFloat(monthEntry.close) : 0;
     return { current, yearStart, monthStart };
   } catch { return null; }
 }
 
+async function fetchYahooProxy(ticker) {
+  try {
+    const url = `https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(ticker)}`;
+    const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+    const r = await fetch(proxy, {signal: AbortSignal.timeout(8000)});
+    const d = await r.json();
+    return d?.quoteResponse?.result?.[0]?.regularMarketPrice ?? null;
+  } catch { return null; }
+}
+
+async function fetchPrice(ticker) {
+  if (S.apiKey) {
+    const p = await fetchMarketstack(ticker);
+    if (p !== null) return p;
+  }
+  return fetchYahooProxy(ticker);
+}
+
 async function fetchDailyValues() {
-  if (!S.apiKey) { notify('Set an Alpha Vantage API key in ⚙ Benchmarks & FX first.','err'); return; }
+  if (!S.apiKey) { notify('Set a Marketstack API key in ⚙ Benchmarks & FX first.', 'err'); return; }
   const withTickers = S.holdings.filter(h => h.ticker);
-  if (!withTickers.length) { notify('Add ticker symbols to holdings first.','err'); return; }
-  const eta = withTickers.length * 12;
-  notify(`Fetching daily values for ${withTickers.length} holding(s)… (~${eta}s due to API rate limits)`);
-  let ok=0, fail=0;
-  for (let i=0; i<withTickers.length; i++) {
-    const h = withTickers[i];
-    const data = await fetchTimeSeries(h.ticker);
+  if (!withTickers.length) { notify('Add ticker symbols to holdings first.', 'err'); return; }
+  notify(`Fetching daily values for ${withTickers.length} holding(s)…`);
+  let ok = 0, fail = 0;
+  for (const h of withTickers) {
+    const data = await fetchMarketstackSeries(h.ticker);
     if (data) {
       h.currentPrice = data.current;
       if (data.yearStart)  h.yearStart  = data.yearStart;
       if (data.monthStart) h.monthStart = data.monthStart;
       ok++;
     } else fail++;
-    if (i < withTickers.length-1) await new Promise(res=>setTimeout(res,12000));
   }
   save(); render();
-  notify(`Daily values updated for ${ok} holding${ok!==1?'s':''}${fail?` (${fail} failed)`:''}`);
+  notify(`Daily values updated for ${ok} holding${ok !== 1 ? 's' : ''}${fail ? ` (${fail} failed)` : ''}`);
 }
 
 async function fetchAllPrices() {
-  const tickers = S.holdings.filter(h=>h.ticker);
-  if (!tickers.length) { notify('Add ticker symbols to enable price auto-fetch.','err'); return; }
+  const tickers = S.holdings.filter(h => h.ticker);
+  if (!tickers.length) { notify('Add ticker symbols to enable price auto-fetch.', 'err'); return; }
   notify('Fetching live prices…');
-  let ok=0,fail=0;
+  let ok = 0, fail = 0;
   for (const h of tickers) {
-    const p = await fetchYahoo(h.ticker);
-    if (p!=null) { h.currentPrice=p; ok++; } else fail++;
+    const p = await fetchPrice(h.ticker);
+    if (p != null) { h.currentPrice = p; ok++; } else fail++;
   }
   save(); render();
-  notify(`Updated ${ok} price${ok!==1?'s':''}${fail?` (${fail} failed — update manually)`:''}`);
+  notify(`Updated ${ok} price${ok !== 1 ? 's' : ''}${fail ? ` (${fail} failed — update manually)` : ''}`);
 }
 
-async function fetchBenchmarkPrices() {
-  notify('Fetching benchmark prices…');
-  const map = { sp500:'^GSPC', ftse100:'^FTSE', world:'IWDA.L' };
-  const ids  = { sp500:'b_sp500_c', ftse100:'b_ftse_c', world:'b_world_c' };
-  for (const [k,ticker] of Object.entries(map)) {
-    const p = await fetchYahoo(ticker);
-    if (p!=null) document.getElementById(ids[k]).value = p.toFixed(2);
-  }
-  notify('Current prices fetched. Please fill in Year Start and Month Start manually.');
-}
 
 // ── MODAL: ADD/EDIT ───────────────────────────────────────────────
 function openAddModal() {
@@ -1349,6 +1547,8 @@ function openEditModal(id) {
   document.getElementById('f_name').value=h.name;
   document.getElementById('f_ticker').value=h.ticker||'';
   document.getElementById('f_type').value=h.type||'Stock';
+  onTypeChange();
+  if (h.unit) document.getElementById('f_unit').value=h.unit;
   document.getElementById('f_currency').value=h.currency||'GBP';
   document.getElementById('f_shares').value=h.shares;
   document.getElementById('f_avgCost').value=h.avgCost;
@@ -1359,11 +1559,27 @@ function openEditModal(id) {
   document.getElementById('f_notes').value=h.notes||'';
   openModal('investModal');
 }
+const PHYSICAL_TYPES = ['Gold','Silver','Collectibles'];
+function onTypeChange() {
+  const t = document.getElementById('f_type').value;
+  const isPhysical = PHYSICAL_TYPES.includes(t);
+  document.getElementById('f_unit_wrap').style.display = isPhysical ? '' : 'none';
+  if (t === 'Collectibles') {
+    document.getElementById('f_unit').innerHTML = '<option value="items">Items</option>';
+  } else if (isPhysical) {
+    document.getElementById('f_unit').innerHTML = '<option value="grams">Grams</option><option value="sovereigns">Sovereigns</option><option value="troy oz">Troy oz</option>';
+  }
+  document.getElementById('f_shares_label').textContent = isPhysical
+    ? `Quantity (${document.getElementById('f_unit').options[0]?.value||'units'}) *`
+    : 'Shares / Units *';
+}
 function clearForm() {
   ['f_name','f_ticker','f_notes'].forEach(id=>document.getElementById(id).value='');
   ['f_shares','f_avgCost','f_currentPrice','f_yearStart','f_monthStart'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f_type').value='Stock';
   document.getElementById('f_currency').value='GBP';
+  document.getElementById('f_unit_wrap').style.display='none';
+  document.getElementById('f_shares_label').textContent='Shares / Units *';
 }
 function saveInvestment() {
   const name=document.getElementById('f_name').value.trim();
@@ -1373,9 +1589,11 @@ function saveInvestment() {
   if (!shares||isNaN(shares)) return notify('Shares / units is required.','err');
   if (isNaN(avgCost)) return notify('Average buy price is required.','err');
 
+  const type = document.getElementById('f_type').value;
   const h = {
     name, ticker:(document.getElementById('f_ticker').value.trim().toUpperCase()),
-    type:document.getElementById('f_type').value,
+    type,
+    unit: PHYSICAL_TYPES.includes(type) ? document.getElementById('f_unit').value : undefined,
     currency:document.getElementById('f_currency').value,
     shares, avgCost,
     currentPrice:parseFloat(document.getElementById('f_currentPrice').value)||avgCost,
@@ -1406,30 +1624,16 @@ function updatePrice(id,val) {
 
 // ── MODAL: BENCHMARKS ─────────────────────────────────────────────
 function openBenchmarkModal() {
-  const b=S.benchmarks;
-  document.getElementById('b_sp500_y').value  = b.sp500.yearStart||'';
-  document.getElementById('b_sp500_m').value  = b.sp500.monthStart||'';
-  document.getElementById('b_sp500_c').value  = b.sp500.current||'';
-  document.getElementById('b_ftse_y').value   = b.ftse100.yearStart||'';
-  document.getElementById('b_ftse_m').value   = b.ftse100.monthStart||'';
-  document.getElementById('b_ftse_c').value   = b.ftse100.current||'';
-  document.getElementById('b_world_y').value  = b.world.yearStart||'';
-  document.getElementById('b_world_m').value  = b.world.monthStart||'';
-  document.getElementById('b_world_c').value  = b.world.current||'';
-  document.getElementById('fx_usd').value     = S.fx.USD||0.79;
-  document.getElementById('fx_eur').value     = S.fx.EUR||0.85;
-  document.getElementById('av_apikey').value  = S.apiKey||'';
+  document.getElementById('fx_usd').value    = S.fx.USD || 0.79;
+  document.getElementById('fx_eur').value    = S.fx.EUR || 0.85;
+  document.getElementById('av_apikey').value = S.apiKey || '';
   openModal('benchModal');
 }
 function saveBenchmarks() {
-  const g = id => parseFloat(document.getElementById(id).value)||0;
-  S.benchmarks.sp500  = { ...S.benchmarks.sp500,  yearStart:g('b_sp500_y'), monthStart:g('b_sp500_m'), current:g('b_sp500_c') };
-  S.benchmarks.ftse100= { ...S.benchmarks.ftse100, yearStart:g('b_ftse_y'),  monthStart:g('b_ftse_m'),  current:g('b_ftse_c')  };
-  S.benchmarks.world  = { ...S.benchmarks.world,   yearStart:g('b_world_y'), monthStart:g('b_world_m'), current:g('b_world_c') };
-  S.fx = { USD:parseFloat(document.getElementById('fx_usd').value)||0.79, EUR:parseFloat(document.getElementById('fx_eur').value)||0.85 };
-  S.apiKey = (document.getElementById('av_apikey').value||'').trim();
+  S.fx = { USD: parseFloat(document.getElementById('fx_usd').value) || 0.79, EUR: parseFloat(document.getElementById('fx_eur').value) || 0.85 };
+  S.apiKey = (document.getElementById('av_apikey').value || '').trim();
   save(); render(); closeModal('benchModal');
-  notify('Benchmarks & FX rates saved.');
+  notify('FX rates & API key saved.');
 }
 
 // ── MODAL HELPERS ─────────────────────────────────────────────────
@@ -1449,13 +1653,16 @@ dz.addEventListener('drop', e=>{
   const f=e.dataTransfer.files[0];
   if (!f) return;
   document.getElementById('csvFileName').textContent=f.name;
-  if (f.name.toLowerCase().endsWith('.pdf')) {
+  const ext2 = f.name.toLowerCase().split('.').pop();
+  if (ext2 === 'pdf') {
     handlePDFUpload(f);
-  } else if (f.name.toLowerCase().endsWith('.xml')) {
+  } else if (ext2 === 'xml') {
     const r = new FileReader();
     r.onload = e => importXML(e.target.result);
     r.readAsText(f);
-  } else if (f.name.endsWith('.csv')||f.name.endsWith('.txt')) {
+  } else if (ext2 === 'xlsx' || ext2 === 'xls') {
+    importExcel(f);
+  } else {
     handleCSVUpload(f);
   }
 });
@@ -1468,8 +1675,22 @@ async function handlePDFUpload(file) {
     const buf = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
     const text = await extractPDFText(pdf);
+
+    if (/trading\s*212/i.test(text)) {
+      const holdings = parseT212ActivityPDF(text);
+      if (!holdings.length) { notify('No open positions found in T212 activity statement.', 'err'); return; }
+      let added = 0, upd = 0;
+      holdings.forEach(h => {
+        const ex = S.holdings.find(x => x.ticker && x.ticker === h.ticker);
+        if (ex) { Object.assign(ex, h); upd++; } else { S.holdings.push({ id: uid(), source: 'T212', ...h }); added++; }
+      });
+      save(); render();
+      notify(`T212: ${added} added, ${upd} updated — ${added + upd} holdings imported`);
+      return;
+    }
+
     const holdings = parseInvestEngineText(text);
-    if (!holdings.length) { notify('No holdings found — is this an InvestEngine valuation PDF?', 'err'); return; }
+    if (!holdings.length) { notify('No holdings found — is this an InvestEngine or T212 activity statement PDF?', 'err'); return; }
     let added = 0, upd = 0;
     holdings.forEach(h => {
       const ex = S.holdings.find(x => x.name.toLowerCase() === h.name.toLowerCase());
@@ -1482,6 +1703,44 @@ async function handlePDFUpload(file) {
     const plPct = totCost > 0 ? (pl / totCost) * 100 : 0;
     notify(`InvestEngine: ${added+upd} holdings. Value £${fmt(totVal)} | P&L ${pl>=0?'+':''}£${fmt(pl)} (${plPct.toFixed(2)}%)`);
   } catch(e) { notify('PDF error: ' + e.message, 'err'); }
+}
+
+function parseT212ActivityPDF(text) {
+  const holdings = [];
+
+  // Start from the "Open positions" section (skips Pending orders which also has ISINs)
+  const openIdx = text.search(/Open positions/i);
+  if (openIdx < 0) return holdings;
+  const section = text.slice(openIdx);
+
+  // Each row: TICKER ISIN CURRENCY QUANTITY AVGPRICE PRICE RETURN VALUE FXRATE RETURN_GBP VALUE_GBP
+  // Negative values (returns) may appear as -NNN.NN
+  const re = /\b([A-Z][A-Z0-9./]{1,7})\s+([A-Z]{2}[A-Z0-9]{10})\s+(GBX|GBP|USD|EUR)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+-?[\d.]+\s+[\d.]+\s+[\d.]+\s+-?[\d.]+\s+([\d.]+)/g;
+
+  const etfSet  = new Set(['VUAG','VUKG','VFEG','VWRL','IWDA','SWDA','SGLN','SSLN','CNX1','IGL5','ITWN','MINV','VUSA','VHYL','IGLN','INRG','RBTX','WNRG','HMWO','HMCX','HPRD']);
+  const fundSet = new Set(['UKW','TRIG','BSIF','NESF','GRID','BBOX','SUPR','AIRE','CREI','SREI']);
+
+  let m;
+  while ((m = re.exec(section)) !== null) {
+    const [, ticker, isin, currency, qtyStr, avgStr, priceStr, valGBPStr] = m;
+    const shares       = parseFloat(qtyStr);
+    const avgCost      = parseFloat(avgStr);
+    const currentPrice = parseFloat(priceStr);
+    if (!shares || !ticker) continue;
+
+    let type = 'Stock';
+    if (etfSet.has(ticker))  type = 'ETF';
+    else if (fundSet.has(ticker)) type = 'Fund';
+
+    holdings.push({
+      name: ticker, ticker, type, currency,
+      shares, avgCost, currentPrice,
+      yearStart: 0, monthStart: 0,
+      addedDate: new Date().toISOString().slice(0, 10),
+      notes: `T212 | ${isin}`
+    });
+  }
+  return holdings;
 }
 
 async function extractPDFText(pdf) {
@@ -1554,12 +1813,12 @@ function helpTab(tab) {
 }
 
 // ── RENDER ALL ────────────────────────────────────────────────────
-function render() { renderStats(); renderBenchmarks(); renderTable(); renderChart(); }
+function render() { renderStats(); renderTable(); renderChart(); }
 
 // ── INIT ──────────────────────────────────────────────────────────
-load();
 render();
-renderReloadButton();
+refreshSP500();
+openModal('startupModal');
 </script>
 </body>
 </html>

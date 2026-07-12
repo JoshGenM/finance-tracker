@@ -130,21 +130,37 @@ You can look these up at:
 - **MSCI World (IWDA.L):** [finance.yahoo.com/quote/IWDA.L](https://finance.yahoo.com/quote/IWDA.L)
 
 ### Auto-fetch
-Click **↻ Auto-fetch Current Prices** inside the modal to attempt to pull current prices automatically via Yahoo Finance. This requires an internet connection and may occasionally be blocked — if it fails, enter the values manually.
+Click **↻ Auto-fetch Current Prices** inside the modal to pull current benchmark prices. Uses Marketstack first (symbols: `INDEXSP:.INX`, `INDEXFTSE:.UKX`, `IWDA.XLON`), falling back to Yahoo Finance (`^GSPC`, `^FTSE`, `IWDA.L`) if Marketstack returns no data. Year Start and Month Start must still be filled in manually.
 
 ---
 
 ## Refreshing Live Prices
 
-Click **↻ Refresh Prices** (in the upload bar) to auto-fetch current prices for all holdings that have a **Ticker Symbol** set. 
+Click **↻ Refresh Prices** (in the upload bar) to auto-fetch current prices for all holdings that have a **Ticker Symbol** set.
 
-Supported ticker formats:
-- **London Stock Exchange:** append `.L` — e.g. `VWRL.L`, `SMT.L`
+### Price API — Marketstack (primary)
+
+Prices are fetched from the [Marketstack](https://marketstack.com) EOD API. A default key is pre-configured — no setup required. To use your own key, open **⚙ Benchmarks & FX**, scroll to **🔑 Price API Key**, and enter it.
+
+| Endpoint | `https://api.marketstack.com/v1/eod/latest` |
+|----------|---------------------------------------------|
+| Free tier | 100 requests/month, EOD data only |
+| Default key | Pre-filled in ⚙ Benchmarks & FX |
+
+If a Marketstack request fails (symbol not found, quota exceeded), the tracker automatically falls back to the Yahoo Finance proxy.
+
+### Ticker formats
+
 - **US stocks:** just the ticker — e.g. `AAPL`, `MSFT`
-- **Indices:** use Yahoo Finance format — e.g. `^GSPC`, `^FTSE`
-- **Crypto:** e.g. `BTC-GBP`, `ETH-GBP`
+- **London Stock Exchange:** Marketstack uses the bare ticker — e.g. `VWRL`, `SMT` (drop the `.L` suffix used by Yahoo)
+- **Indices:** Marketstack uses `INDEXSP:.INX` (S&P 500), `INDEXFTSE:.UKX` (FTSE 100) — see Benchmarks section below
+- **Yahoo fallback tickers:** `^GSPC`, `^FTSE`, `IWDA.L` work via the Yahoo proxy if Marketstack fails
 
-> Prices are fetched via the Yahoo Finance API through a CORS proxy. If fetching fails (network issue or rate limit), update prices manually by clicking the price cell in the holdings table.
+### 📊 Daily Values
+
+Click **📊 Daily Values** to fetch the current price, year-start price (1 Jan close), and month-start price (1st of month close) for every holding with a ticker — all in one click. Requires the Marketstack API key to be set.
+
+> If fetching fails for a holding, update prices manually by clicking the price cell in the holdings table.
 
 ---
 

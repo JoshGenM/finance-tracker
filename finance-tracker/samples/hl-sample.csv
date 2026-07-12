@@ -1,7 +1,27 @@
-Stock name,Units held,Price (GBp),Value (£),Cost (£),Gain/loss (£),Gain/loss (%)
-Vanguard LifeStrategy 80% Equity Fund Accumulation,1250.230,196.82,"£2,460.78","£2,100.00","£360.78",17.18%
-iShares Core FTSE 100 UCITS ETF,523.000,763.50,"£3,993.11","£3,500.00","£493.11",14.09%
-Vanguard FTSE Global All Cap Index Fund Accumulation,875.456,312.45,"£2,734.42","£2,400.00","£334.42",13.93%
-Legal & General UK Index Trust,2100.000,258.30,"£5,424.30","£5,000.00","£424.30",8.49%
-Fundsmith Equity Fund T Accumulation,345.120,678.90,"£2,343.47","£2,200.00","£143.47",6.52%
-Scottish Mortgage Investment Trust,980.000,812.40,"£7,961.52","£8,500.00","-£538.48",-6.34%
+HL Lifetime ISA, , , ,
+Client Name:,Mr Example User, , ,
+Client Number:, 1234567, , ,
+Spreadsheet created at,14-06-2026 11:34, , ,
+
+Stock value:,"31,167.96", , ,
+Total cash:,"13,015.33", , ,
+Amount available to invest:,"13,015.33", , ,
+Total value:,"44,183.29", , ,
+
+Code,Stock,Units held,Price (pence),Value (£),Cost (£),Gain/loss (£),Gain/loss (%),
+"AV.","Aviva Plc Ordinary Shares 32 17/19 pence *1","241","628.20","1,513.96","700.23","813.73","116.21"
+"GLEN","Glencore plc Ordinary Shares USD0.01 *1","317","589.50","1,868.72","374.52","1,494.20","398.96"
+"BMJJJF9","HSBC FTSE All World Index Class C - Accumulation (GBP)","3,307.220","403.99","13,360.84","12,119.69","1,241.15","10.24"
+"SLVP","Invesco Physical Markets plc Physical Silver ETC (GBP) *1","42","4,806.00","2,018.52","2,963.50","-944.98","-31.89"
+"SGLN","iShares Physical Metals plc Physical Gold ETC *1","68","6,106.00","4,152.08","4,966.29","-814.21","-16.39"
+"NG.","National Grid Ord 12, 204/473p *1","114","1,209.50","1,378.83","1,495.95","-117.12","-7.83"
+"NEE","Nextera Energy Common Stock USD0.01 *1 *R","42","6,410.57","2,692.44","2,997.78","-305.34","-10.19"
+"SAP","Sap SE Ordinary NPV (CDI) *1 *R","9","12,122.20","1,091.00","1,832.55","-741.55","-40.47"
+"VST","Vistra Corp USD0.01 *1 *R","28","11,041.33","3,091.57","2,957.85","133.72","4.52"
+"","Totals","","","31,167.96","30,408.36","759.60","2.50"
+
+"Shares are valued at the bid-price, delayed by 15 minutes. Funds are valued at the most recent bid-price."
+"*1 The price shown is at the close of the last business day."
+"*R This price has been converted to sterling at the rate shown below."
+"  - US and Canadian stocks: 1.3406USD to 100 pence. Exchange rate correct at 14/06/2026"
+"  - Euro denominated stocks: 1.15903EUR to 100 pence. Exchange rate correct at 14/06/2026"
